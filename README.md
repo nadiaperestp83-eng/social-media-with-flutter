@@ -50,5 +50,3 @@ The UI is Inspired from the dribbble :
 # Author & Creator of this project
 
 <b>Bahman Ashqy</b>
- 
-Designer @ siyonfresh.com
