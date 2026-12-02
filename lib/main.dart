@@ -38,7 +38,7 @@ class MyApp extends StatelessWidget {
 }
 
 class MyNavigationBar extends StatefulWidget {
-  MyNavigationBar({Key key}) : super(key: key);
+  MyNavigationBar({Key? key}) : super(key: key);
 
   @override
   _MyNavigationBarState createState() => _MyNavigationBarState();
@@ -73,31 +73,31 @@ class _MyNavigationBarState extends State<MyNavigationBar> {
                   Icons.home,
                   // color: Colors.grey[500],
                 ),
-                title: SizedBox(),
+                label: '',
                 backgroundColor: Colors.green),
             BottomNavigationBarItem(
                 icon: Icon(
                   Icons.person,
                 ),
-                title: SizedBox(),
+                label: '',
                 backgroundColor: Colors.yellow),
             BottomNavigationBarItem(
               icon: Icon(
                 Icons.search,
               ),
-              title: SizedBox(),
+              label: '',
               backgroundColor: Colors.blue,
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.location_on),
-              title: SizedBox(),
+              label: '',
               backgroundColor: Colors.blue,
             ),
             BottomNavigationBarItem(
               icon: Icon(
                 Icons.notification_important_outlined,
               ),
-              title: SizedBox(),
+              label: '',
               backgroundColor: Colors.blue,
             ),
           ],
