@@ -32,7 +32,7 @@ jobs:
       - name: Regenerar projeto Android (o do fork e de 2021)
         run: |
           rm -rf android
-          flutter create --platforms=android --org com.redesocial --project-name rede_social .
+          flutter create --platforms=android --org com.redesocial --project-name walkthrough1 .
 
       - name: Permissao de internet no manifest
         run: |
