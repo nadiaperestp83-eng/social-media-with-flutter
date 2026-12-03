@@ -4,6 +4,7 @@ import 'package:walkthrough1/connections.dart';
 import 'package:walkthrough1/feedui/second.dart';
 import 'package:walkthrough1/feedui/third.dart';
 import 'package:walkthrough1/status.dart';
+import 'package:walkthrough1/posts_feed.dart';
 
 import 'feedui/first.dart';
 import 'feedui/fivth.dart';
@@ -80,6 +81,7 @@ class MainPage extends StatelessWidget {
               SizedBox(
                 height: 10,
               ),
+              PostsFeed(),
               FirstFeedUI(),
               SizedBox(
                 height: 10,
