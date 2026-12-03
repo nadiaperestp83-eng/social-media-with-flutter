@@ -87,7 +87,7 @@ class Connections extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 18.0),
                     child: Container(
                       decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey[400], width: 2),
+                          border: Border.all(color: Colors.grey[400]!, width: 2),
                           borderRadius: BorderRadius.circular(10)),
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
@@ -106,7 +106,7 @@ class Connections extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 18.0),
                     child: Container(
                       decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey[400], width: 2),
+                          border: Border.all(color: Colors.grey[400]!, width: 2),
                           borderRadius: BorderRadius.circular(10)),
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
@@ -125,7 +125,7 @@ class Connections extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 18.0),
                     child: Container(
                       decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey[400], width: 2),
+                          border: Border.all(color: Colors.grey[400]!, width: 2),
                           borderRadius: BorderRadius.circular(10)),
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
@@ -144,7 +144,7 @@ class Connections extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 18.0),
                     child: Container(
                       decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey[400], width: 2),
+                          border: Border.all(color: Colors.grey[400]!, width: 2),
                           borderRadius: BorderRadius.circular(10)),
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
