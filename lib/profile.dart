@@ -327,7 +327,7 @@ class Profile extends StatelessWidget {
                 width: MediaQuery.of(context).size.width / 1.1,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.all(Radius.circular(10)),
-                  border: Border.all(color: Colors.grey[300]),
+                  border: Border.all(color: Colors.grey[300]!),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -356,7 +356,7 @@ class Profile extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(5)),
-                                  border: Border.all(color: Colors.orange[400]),
+                                  border: Border.all(color: Colors.orange[400]!),
                                 ),
                                 child: Padding(
                                   padding: const EdgeInsets.only(
@@ -412,7 +412,7 @@ class Profile extends StatelessWidget {
                 width: MediaQuery.of(context).size.width / 1.1,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.all(Radius.circular(10)),
-                  border: Border.all(color: Colors.grey[300]),
+                  border: Border.all(color: Colors.grey[300]!),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -441,7 +441,7 @@ class Profile extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(5)),
-                                  border: Border.all(color: Colors.orange[400]),
+                                  border: Border.all(color: Colors.orange[400]!),
                                 ),
                                 child: Padding(
                                   padding: const EdgeInsets.only(
