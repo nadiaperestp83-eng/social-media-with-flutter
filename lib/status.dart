@@ -24,7 +24,7 @@ class Status extends StatelessWidget {
                         padding: const EdgeInsets.all(2.0),
                         decoration: BoxDecoration(
                             border:
-                                Border.all(color: Colors.yellow[600], width: 2),
+                                Border.all(color: Colors.yellow[600]!, width: 2),
                             borderRadius: BorderRadius.circular(140)),
                         child: CircleAvatar(
                           backgroundImage: NetworkImage(
@@ -123,7 +123,7 @@ class Status extends StatelessWidget {
                           padding: const EdgeInsets.all(2.0),
                           decoration: BoxDecoration(
                               border: Border.all(
-                                  color: Colors.yellow[600], width: 2),
+                                  color: Colors.yellow[600]!, width: 2),
                               borderRadius: BorderRadius.circular(140)),
                           child: CircleAvatar(
                             backgroundImage: NetworkImage(
@@ -162,7 +162,7 @@ class Status extends StatelessWidget {
                         padding: const EdgeInsets.all(2.0),
                         decoration: BoxDecoration(
                             border:
-                                Border.all(color: Colors.yellow[600], width: 2),
+                                Border.all(color: Colors.yellow[600]!, width: 2),
                             borderRadius: BorderRadius.circular(140)),
                         child: CircleAvatar(
                           backgroundImage: NetworkImage(
