@@ -35,7 +35,8 @@ class _PostsFeedState extends State<PostsFeed> {
     try {
       final data = await Supabase.instance.client
           .from('posts')
-          .select('id, content, created_at, profiles(username, display_name)')
+          .select(
+              'id, content, media_urls, created_at, profiles(username, display_name)')
           .order('created_at', ascending: false)
           .limit(30);
 
@@ -56,6 +57,87 @@ class _PostsFeedState extends State<PostsFeed> {
     return '${two(d.day)}/${two(d.month)} ${two(d.hour)}:${two(d.minute)}';
   }
 
+  Widget _networkImage(String url, {BoxFit fit = BoxFit.cover, double? width}) {
+    return Image.network(
+      url,
+      width: width,
+      fit: fit,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return Container(
+          width: width,
+          height: 200,
+          color: Colors.grey[200],
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      },
+      errorBuilder: (context, error, stack) {
+        return Container(
+          width: width,
+          height: 200,
+          color: Colors.grey[200],
+          child: Icon(Icons.broken_image, color: Colors.grey[500]),
+        );
+      },
+    );
+  }
+
+  void _openViewer(String url) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: EdgeInsets.zero,
+        child: GestureDetector(
+          onTap: () => Navigator.of(dialogContext).pop(),
+          child: InteractiveViewer(
+            child: Center(child: _networkImage(url, fit: BoxFit.contain)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMedia(List<String> urls) {
+    if (urls.isEmpty) return SizedBox.shrink();
+
+    if (urls.length == 1) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 20.0, right: 20, top: 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: GestureDetector(
+            onTap: () => _openViewer(urls[0]),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: 360),
+              child: _networkImage(urls[0], width: double.infinity),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 20.0, right: 20, top: 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: GridView.count(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          mainAxisSpacing: 4,
+          crossAxisSpacing: 4,
+          children: urls
+              .map((u) => GestureDetector(
+                    onTap: () => _openViewer(u),
+                    child: _networkImage(u),
+                  ))
+              .toList(),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPost(Map<String, dynamic> post) {
     final profile = post['profiles'];
     String username = '';
@@ -72,6 +154,11 @@ class _PostsFeedState extends State<PostsFeed> {
     final content = (post['content'] ?? '').toString();
     final when = _formatDate(post['created_at']);
     final subtitle = username.isNotEmpty ? '@$username  ·  $when' : when;
+
+    final rawMedia = post['media_urls'];
+    final urls = rawMedia is List
+        ? rawMedia.map((e) => e.toString()).toList()
+        : <String>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,17 +215,19 @@ class _PostsFeedState extends State<PostsFeed> {
             ),
           ],
         ),
-        Padding(
-          padding: const EdgeInsets.only(left: 20.0, top: 16, right: 13),
-          child: Text(
-            content,
-            style: GoogleFonts.lato(
-                color: Colors.grey[700],
-                fontSize: 15,
-                letterSpacing: 1,
-                fontWeight: FontWeight.normal),
+        if (content.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 20.0, top: 16, right: 13),
+            child: Text(
+              content,
+              style: GoogleFonts.lato(
+                  color: Colors.grey[700],
+                  fontSize: 15,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.normal),
+            ),
           ),
-        ),
+        _buildMedia(urls),
         SizedBox(
           height: 16,
         ),
