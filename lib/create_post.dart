@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/auth_widgets.dart';
+import 'package:walkthrough1/posts_feed.dart';
 
 class CreatePostPage extends StatefulWidget {
   CreatePostPage({Key? key}) : super(key: key);
@@ -36,6 +37,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
 
     try {
       await Supabase.instance.client.from('posts').insert({'content': text});
+      postsRefresh.value++;
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (e) {
