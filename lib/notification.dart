@@ -55,7 +55,7 @@ class NotificationPage extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey[200],
+                        color: Colors.grey[200]!,
                         blurRadius: 10.0, // soften the shadow
                         spreadRadius: 2.0, //extend the shadow
                         offset: Offset(
@@ -129,7 +129,7 @@ class NotificationPage extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey[200],
+                        color: Colors.grey[200]!,
                         blurRadius: 10.0, // soften the shadow
                         spreadRadius: 2.0, //extend the shadow
                         offset: Offset(
@@ -200,7 +200,7 @@ class NotificationPage extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey[200],
+                        color: Colors.grey[200]!,
                         blurRadius: 10.0, // soften the shadow
                         spreadRadius: 2.0, //extend the shadow
                         offset: Offset(
@@ -282,7 +282,7 @@ class NotificationPage extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey[200],
+                        color: Colors.grey[200]!,
                         blurRadius: 10.0, // soften the shadow
                         spreadRadius: 2.0, //extend the shadow
                         offset: Offset(
@@ -356,7 +356,7 @@ class NotificationPage extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey[200],
+                        color: Colors.grey[200]!,
                         blurRadius: 10.0, // soften the shadow
                         spreadRadius: 2.0, //extend the shadow
                         offset: Offset(
@@ -430,7 +430,7 @@ class NotificationPage extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey[200],
+                        color: Colors.grey[200]!,
                         blurRadius: 10.0, // soften the shadow
                         spreadRadius: 2.0, //extend the shadow
                         offset: Offset(
