@@ -9,11 +9,11 @@ class StatusFull extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: FutureBuilder(
+      body: FutureBuilder<List<WhatsappStory>>(
         builder: (context, snapshot) {
           if (snapshot.hasData) {
             return StoryViewDelegate(
-              stories: snapshot.data,
+              stories: snapshot.data!,
             );
           }
 
@@ -38,7 +38,7 @@ class StatusFull extends StatelessWidget {
 class StoryViewDelegate extends StatefulWidget {
   final List<WhatsappStory> stories;
 
-  StoryViewDelegate({this.stories});
+  StoryViewDelegate({required this.stories});
 
   @override
   _StoryViewDelegateState createState() => _StoryViewDelegateState();
@@ -70,7 +70,11 @@ class _StoryViewDelegateState extends State<StoryViewDelegate> {
         storyItems.add(StoryItem.pageImage(
           url: story.media,
           controller: controller,
-          caption: story.caption,
+          caption: Text(
+            story.caption,
+            style: TextStyle(fontSize: 15, color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
           duration: Duration(
             milliseconds: (story.duration * 1000).toInt(),
           ),
@@ -83,7 +87,11 @@ class _StoryViewDelegateState extends State<StoryViewDelegate> {
             story.media,
             controller: controller,
             duration: Duration(milliseconds: (story.duration * 1000).toInt()),
-            caption: story.caption,
+            caption: Text(
+              story.caption,
+              style: TextStyle(fontSize: 15, color: Colors.white),
+              textAlign: TextAlign.center,
+            ),
           ),
         );
       }
@@ -149,7 +157,7 @@ class _StoryViewDelegateState extends State<StoryViewDelegate> {
               Navigator.pop(context);
             }
           },
-          onStoryShow: (storyItem) {
+          onStoryShow: (storyItem, index) {
             int pos = storyItems.indexOf(storyItem);
 
             // the reason for doing setState only after the first
