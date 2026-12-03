@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:latlong/latlong.dart';
+import 'package:latlong2/latlong.dart';
 
 class EventPage extends StatelessWidget {
   @override
@@ -24,14 +24,16 @@ class EventPage extends StatelessWidget {
                         elevation: 2,
                         child: FlutterMap(
                           options: MapOptions(
-                            center: LatLng(45.5231, -122.6765),
-                            zoom: 13.0,
+                            initialCenter: LatLng(45.5231, -122.6765),
+                            initialZoom: 13.0,
                           ),
-                          layers: [
-                            TileLayerOptions(
-                                urlTemplate:
-                                    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                subdomains: ['a', 'b', 'c']),
+                          children: [
+                            TileLayer(
+                              urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName:
+                                  'com.redesocial.walkthrough1',
+                            ),
                           ],
                         ),
                       ),
