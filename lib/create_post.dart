@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/auth_widgets.dart';
+import 'package:walkthrough1/post_pickers.dart';
 import 'package:walkthrough1/posts_feed.dart';
 
 class _PickedMedia {
@@ -52,6 +53,10 @@ class _CreatePostPageState extends State<CreatePostPage> {
   final _picker = ImagePicker();
   final List<_PickedMedia> _media = [];
 
+  List<TaggedUser> _tagged = [];
+  String? _location;
+  String? _feeling;
+
   bool _loading = false;
   String? _error;
 
@@ -69,6 +74,8 @@ class _CreatePostPageState extends State<CreatePostPage> {
     _controller.dispose();
     super.dispose();
   }
+
+  // ------------------------------------------------------------------ mídia
 
   String? _extFor(XFile file) {
     final name = file.name.toLowerCase();
@@ -129,6 +136,25 @@ class _CreatePostPageState extends State<CreatePostPage> {
     }
   }
 
+  // ------------------------------------------------ pessoas / local / humor
+
+  Future<void> _tagPeople() async {
+    final result = await showTagPeopleSheet(context, _tagged);
+    if (result != null && mounted) setState(() => _tagged = result);
+  }
+
+  Future<void> _pickLocation() async {
+    final result = await showLocationSheet(context);
+    if (result != null && mounted) setState(() => _location = result);
+  }
+
+  Future<void> _pickFeeling() async {
+    final result = await showFeelingSheet(context);
+    if (result != null && mounted) setState(() => _feeling = result);
+  }
+
+  // ---------------------------------------------------------------- publicar
+
   Future<void> _cleanup(List<String> paths) async {
     if (paths.isEmpty) return;
     try {
@@ -174,6 +200,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
       await client.from('posts').insert({
         'content': text,
         'media_urls': urls,
+        'tagged_user_ids': _tagged.map((u) => u.id).toList(),
+        'location': _location,
+        'feeling': _feeling,
       });
 
       postsRefresh.value++;
@@ -194,6 +223,8 @@ class _CreatePostPageState extends State<CreatePostPage> {
       if (mounted) setState(() => _loading = false);
     }
   }
+
+  // ---------------------------------------------------------------------- UI
 
   Widget _buildThumb(int index) {
     final m = _media[index];
@@ -249,8 +280,90 @@ class _CreatePostPageState extends State<CreatePostPage> {
     );
   }
 
+  Widget _optionRow({
+    required IconData icon,
+    required Color color,
+    required String label,
+    required VoidCallback onTap,
+    String? value,
+    VoidCallback? onClear,
+  }) {
+    return InkWell(
+      onTap: _loading ? null : onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 28),
+            SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: GoogleFonts.lato(
+                        color: Colors.black87,
+                        fontSize: 17,
+                        fontWeight: FontWeight.normal),
+                  ),
+                  if (value != null && value.isNotEmpty)
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.lato(
+                          color: Colors.orange[800],
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold),
+                    ),
+                ],
+              ),
+            ),
+            if (onClear != null)
+              IconButton(
+                icon: Icon(Icons.close, color: Colors.grey[600]),
+                onPressed: _loading ? null : onClear,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _toolbar() {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Colors.grey.shade300)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          IconButton(
+            icon: Icon(Icons.photo_library, color: Colors.green),
+            onPressed: _loading ? null : _pickMedia,
+          ),
+          IconButton(
+            icon: Icon(Icons.person_add, color: Colors.blue),
+            onPressed: _loading ? null : _tagPeople,
+          ),
+          IconButton(
+            icon: Icon(Icons.location_on, color: Colors.red),
+            onPressed: _loading ? null : _pickLocation,
+          ),
+          IconButton(
+            icon: Icon(Icons.emoji_emotions, color: Colors.amber[700]),
+            onPressed: _loading ? null : _pickFeeling,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+
     final meta = Supabase.instance.client.auth.currentUser?.userMetadata;
     final username = (meta?['username'] as String?) ?? '';
     final displayName = (meta?['display_name'] as String?) ?? '';
@@ -261,6 +374,19 @@ class _CreatePostPageState extends State<CreatePostPage> {
             ? displayName
             : (username.isNotEmpty ? username : '?'))[0]
         .toUpperCase();
+
+    final headerSpans = buildPostHeaderSpans(
+      name: name,
+      feeling: _feeling,
+      tagged: _tagged.map((u) => u.label).toList(),
+      location: _location,
+      nameStyle: GoogleFonts.lato(
+          color: Colors.black87, fontSize: 17, fontWeight: FontWeight.bold),
+      textStyle: GoogleFonts.lato(
+          color: Colors.grey[700],
+          fontSize: 15,
+          fontWeight: FontWeight.normal),
+    );
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -303,6 +429,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(
                     radius: 24,
@@ -320,14 +447,10 @@ class _CreatePostPageState extends State<CreatePostPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          name,
-                          maxLines: 1,
+                        Text.rich(
+                          TextSpan(children: headerSpans),
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.lato(
-                              color: Colors.black87,
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold),
                         ),
                         SizedBox(height: 4),
                         Container(
@@ -394,7 +517,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: AuthMessage(message: _error!),
               ),
-            if (_media.isNotEmpty)
+            if (!keyboardOpen && _media.isNotEmpty)
               Container(
                 height: 112,
                 padding: const EdgeInsets.fromLTRB(16, 12, 6, 0),
@@ -404,77 +527,91 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   itemBuilder: (context, i) => _buildThumb(i),
                 ),
               ),
-            InkWell(
-              onTap: _loading ? null : _pickMedia,
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                child: Row(
-                  children: [
-                    Icon(Icons.photo_library, color: Colors.green, size: 28),
-                    SizedBox(width: 16),
-                    Text(
-                      'Fotos/GIFs',
-                      style: GoogleFonts.lato(
-                          color: Colors.black87,
-                          fontSize: 17,
-                          fontWeight: FontWeight.normal),
+            if (keyboardOpen)
+              _toolbar()
+            else ...[
+              _optionRow(
+                icon: Icons.photo_library,
+                color: Colors.green,
+                label: 'Fotos/GIFs',
+                value: _media.isNotEmpty ? '${_media.length}/$_maxMedia' : null,
+                onTap: _pickMedia,
+              ),
+              _optionRow(
+                icon: Icons.person_add,
+                color: Colors.blue,
+                label: 'Marcar pessoas',
+                value: _tagged.isNotEmpty
+                    ? _tagged.map((u) => u.label).join(', ')
+                    : null,
+                onTap: _tagPeople,
+                onClear: _tagged.isNotEmpty
+                    ? () => setState(() => _tagged = [])
+                    : null,
+              ),
+              _optionRow(
+                icon: Icons.location_on,
+                color: Colors.red,
+                label: 'Adicionar localização',
+                value: _location,
+                onTap: _pickLocation,
+                onClear: _location != null
+                    ? () => setState(() => _location = null)
+                    : null,
+              ),
+              _optionRow(
+                icon: Icons.emoji_emotions,
+                color: Colors.amber.shade700,
+                label: 'Sentimento/atividade',
+                value: _feeling,
+                onTap: _pickFeeling,
+                onClear: _feeling != null
+                    ? () => setState(() => _feeling = null)
+                    : null,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: Colors.orange[200],
+                    disabledForegroundColor: Colors.white,
+                    minimumSize: Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    Spacer(),
-                    if (_media.isNotEmpty)
-                      Text(
-                        '${_media.length}/$_maxMedia',
-                        style: GoogleFonts.lato(
-                            color: Colors.grey[600],
-                            fontSize: 14,
-                            fontWeight: FontWeight.normal),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: Colors.orange[200],
-                  disabledForegroundColor: Colors.white,
-                  minimumSize: Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    elevation: 0,
                   ),
-                  elevation: 0,
-                ),
-                onPressed: _canPost ? _publish : null,
-                child: _loading
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
+                  onPressed: _canPost ? _publish : null,
+                  child: _loading
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 12),
-                          Text(
-                            'Publicando...',
-                            style: GoogleFonts.lato(
-                                fontSize: 17, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      )
-                    : Text(
-                        'Postar',
-                        style: GoogleFonts.lato(
-                            fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
+                            SizedBox(width: 12),
+                            Text(
+                              'Publicando...',
+                              style: GoogleFonts.lato(
+                                  fontSize: 17, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          'Postar',
+                          style: GoogleFonts.lato(
+                              fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
