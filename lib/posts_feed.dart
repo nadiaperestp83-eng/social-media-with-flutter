@@ -18,7 +18,7 @@ class PostsFeed extends StatefulWidget {
 
 class _PostsFeedState extends State<PostsFeed> {
   List<Map<String, dynamic>> _posts = [];
-  Map<String, String> _taggedNames = {};
+  PostExtras _extras = PostExtras.empty();
   bool _error = false;
 
   @override
@@ -43,12 +43,12 @@ class _PostsFeedState extends State<PostsFeed> {
           .limit(30);
 
       final posts = List<Map<String, dynamic>>.from(data);
-      final names = await fetchTaggedNames(posts);
+      final extras = await fetchPostExtras(posts);
 
       if (!mounted) return;
       setState(() {
         _posts = posts;
-        _taggedNames = names;
+        _extras = extras;
         _error = false;
       });
     } catch (_) {
@@ -92,8 +92,9 @@ class _PostsFeedState extends State<PostsFeed> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: _posts
           .map((post) => PostCard(
+                key: ValueKey(post['id']),
                 post: post,
-                taggedNames: _taggedNames,
+                extras: _extras,
                 onTapAuthor: () => _openProfile(post),
               ))
           .toList(),
