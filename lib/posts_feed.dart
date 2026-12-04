@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/post_pickers.dart';
 
 /// Avise o feed para recarregar (ex.: depois de publicar): postsRefresh.value++
 final ValueNotifier<int> postsRefresh = ValueNotifier<int>(0);
@@ -16,6 +17,7 @@ class PostsFeed extends StatefulWidget {
 
 class _PostsFeedState extends State<PostsFeed> {
   List<Map<String, dynamic>> _posts = [];
+  Map<String, String> _taggedNames = {};
   bool _error = false;
 
   @override
@@ -33,16 +35,41 @@ class _PostsFeedState extends State<PostsFeed> {
 
   Future<void> _load() async {
     try {
-      final data = await Supabase.instance.client
+      final client = Supabase.instance.client;
+      final data = await client
           .from('posts')
-          .select(
-              'id, content, media_urls, created_at, profiles(username, display_name)')
+          .select('id, content, media_urls, location, feeling, tagged_user_ids, '
+              'created_at, profiles(username, display_name)')
           .order('created_at', ascending: false)
           .limit(30);
 
+      final posts = List<Map<String, dynamic>>.from(data);
+
+      // Nomes das pessoas marcadas (uma consulta só para todos os posts).
+      final ids = <String>{};
+      for (final p in posts) {
+        final t = p['tagged_user_ids'];
+        if (t is List) ids.addAll(t.map((e) => e.toString()));
+      }
+
+      final names = <String, String>{};
+      if (ids.isNotEmpty) {
+        try {
+          final rows = await client
+              .from('profiles')
+              .select('id, username, display_name')
+              .inFilter('id', ids.toList());
+          for (final r in rows) {
+            final u = TaggedUser.fromMap(r);
+            names[u.id] = u.label;
+          }
+        } catch (_) {}
+      }
+
       if (!mounted) return;
       setState(() {
-        _posts = List<Map<String, dynamic>>.from(data);
+        _posts = posts;
+        _taggedNames = names;
         _error = false;
       });
     } catch (_) {
@@ -160,10 +187,39 @@ class _PostsFeedState extends State<PostsFeed> {
         ? rawMedia.map((e) => e.toString()).toList()
         : <String>[];
 
+    final rawTagged = post['tagged_user_ids'];
+    final tagged = rawTagged is List
+        ? rawTagged
+            .map((e) => _taggedNames[e.toString()])
+            .whereType<String>()
+            .toList()
+        : <String>[];
+
+    final feeling = (post['feeling'] ?? '').toString();
+    final location = (post['location'] ?? '').toString();
+
+    final headerSpans = buildPostHeaderSpans(
+      name: name,
+      feeling: feeling,
+      tagged: tagged,
+      location: location,
+      nameStyle: GoogleFonts.lato(
+          color: Colors.grey[700],
+          fontSize: 16,
+          letterSpacing: 1,
+          fontWeight: FontWeight.bold),
+      textStyle: GoogleFonts.lato(
+          color: Colors.grey[700],
+          fontSize: 14,
+          letterSpacing: 0.5,
+          fontWeight: FontWeight.normal),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 18.0, top: 10),
@@ -189,15 +245,8 @@ class _PostsFeedState extends State<PostsFeed> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(left: 15.0, top: 13),
-                    child: Text(
-                      name,
-                      style: GoogleFonts.lato(
-                          color: Colors.grey[700],
-                          fontSize: 16,
-                          letterSpacing: 1,
-                          fontWeight: FontWeight.bold),
-                    ),
+                    padding: const EdgeInsets.only(left: 15.0, top: 13, right: 13),
+                    child: Text.rich(TextSpan(children: headerSpans)),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 15.0, top: 3),
