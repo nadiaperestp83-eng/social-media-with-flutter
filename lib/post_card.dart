@@ -11,7 +11,7 @@ final ValueNotifier<int> postsRefresh = ValueNotifier<int>(0);
 
 const String postSelectColumns =
     'id, author_id, content, media_urls, location, feeling, tagged_user_ids, '
-    'shared_post_id, created_at, profiles(username, display_name, avatar_url)';
+    'shared_post_id, created_at, profiles!author_id(username, display_name, avatar_url)';
 
 // ---------------------------------------------------------------------------
 // Dados extras dos posts (pessoas marcadas, contagens e posts compartilhados)
@@ -81,7 +81,7 @@ Future<Map<String, Map<String, dynamic>>> fetchSharedPosts(
     final rows = await Supabase.instance.client
         .from('posts')
         .select('id, author_id, content, media_urls, created_at, '
-            'profiles(username, display_name, avatar_url)')
+            'profiles!author_id(username, display_name, avatar_url)')
         .inFilter('id', ids.toList());
     return {
       for (final r in rows) (r['id'] ?? '').toString(): Map<String, dynamic>.from(r),
