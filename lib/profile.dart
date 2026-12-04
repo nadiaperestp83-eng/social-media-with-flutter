@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:walkthrough1/profiledetails.dart';
+import 'package:walkthrough1/profile_settings.dart';
 
 class Profile extends StatelessWidget {
   @override
@@ -29,11 +30,15 @@ class Profile extends StatelessWidget {
               fontWeight: FontWeight.normal),
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Image.network(
-              'https://static.thenounproject.com/png/658625-200.png',
-              width: 35,
+          InkWell(
+            customBorder: CircleBorder(),
+            onTap: () => showProfileSettingsSheet(context),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Image.network(
+                'https://static.thenounproject.com/png/658625-200.png',
+                width: 35,
+              ),
             ),
           )
         ],
