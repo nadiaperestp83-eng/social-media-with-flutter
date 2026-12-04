@@ -21,7 +21,7 @@ class Profile extends StatefulWidget {
 class _ProfileState extends State<Profile> {
   ProfileData? _profile;
   List<Map<String, dynamic>> _posts = [];
-  Map<String, String> _taggedNames = {};
+  PostExtras _extras = PostExtras.empty();
   bool _loading = true;
   bool _error = false;
   bool _busyImage = false;
@@ -63,13 +63,13 @@ class _ProfileState extends State<Profile> {
           .limit(100);
 
       final posts = List<Map<String, dynamic>>.from(data);
-      final names = await fetchTaggedNames(posts);
+      final extras = await fetchPostExtras(posts);
 
       if (!mounted) return;
       setState(() {
         _profile = ProfileData.fromMap(row);
         _posts = posts;
-        _taggedNames = names;
+        _extras = extras;
         _loading = false;
         _error = false;
       });
@@ -781,7 +781,11 @@ class _ProfileState extends State<Profile> {
           )
         else
           ..._posts.map(
-            (post) => PostCard(post: post, taggedNames: _taggedNames),
+            (post) => PostCard(
+              key: ValueKey(post['id']),
+              post: post,
+              extras: _extras,
+            ),
           ),
       ],
     );
