@@ -121,7 +121,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       final data = await client
           .from('post_comments')
           .select('id, author_id, parent_id, content, created_at, '
-              'profiles(username, display_name, avatar_url)')
+              'profiles!author_id(username, display_name, avatar_url)')
           .eq('post_id', widget.postId)
           .order('created_at', ascending: true)
           .limit(500);
