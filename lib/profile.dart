@@ -1,6 +1,11 @@
+import 'dart:convert';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/app_cache.dart';
+import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/create_post.dart';
 import 'package:walkthrough1/edit_profile.dart';
 import 'package:walkthrough1/post_card.dart';
@@ -9,6 +14,8 @@ import 'package:walkthrough1/profile_settings.dart';
 
 /// Perfil. Sem [userId] mostra o perfil de quem está logado (aba Perfil).
 /// Com [userId] mostra o perfil de outra pessoa.
+///
+/// Mostra na hora o cache local (Hive) e só reconstrói quando algo mudou.
 class Profile extends StatefulWidget {
   Profile({Key? key, this.userId}) : super(key: key);
 
@@ -26,14 +33,17 @@ class _ProfileState extends State<Profile> {
   bool _error = false;
   bool _busyImage = false;
   int _tab = 0;
+  String? _snapshot;
 
   String get _myId => Supabase.instance.client.auth.currentUser?.id ?? '';
   String get _uid => widget.userId ?? _myId;
   bool get _isMe => _uid == _myId;
+  String get _cacheKey => 'profile:$_uid';
 
   @override
   void initState() {
     super.initState();
+    _restoreCache();
     postsRefresh.addListener(_load);
     _load();
   }
@@ -42,6 +52,28 @@ class _ProfileState extends State<Profile> {
   void dispose() {
     postsRefresh.removeListener(_load);
     super.dispose();
+  }
+
+  void _restoreCache() {
+    final cached = AppCache.read(_cacheKey);
+    if (cached is! Map) return;
+    try {
+      _profile = ProfileData.fromMap(
+        Map<String, dynamic>.from(cached['profile'] as Map),
+      );
+      _posts = (cached['posts'] as List)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      _extras = PostExtras.fromJson(
+        Map<String, dynamic>.from(cached['extras'] as Map),
+      );
+      _loading = false;
+      _snapshot = jsonEncode(cached);
+    } catch (_) {
+      _profile = null;
+      _posts = [];
+      _extras = PostExtras.empty();
+    }
   }
 
   Future<void> _load() async {
@@ -66,19 +98,35 @@ class _ProfileState extends State<Profile> {
       final extras = await fetchPostExtras(posts);
 
       if (!mounted) return;
+
+      final payload = {
+        'profile': row,
+        'posts': posts,
+        'extras': extras.toJson(),
+      };
+      final snapshot = jsonEncode(payload);
+
+      // Igual ao que já está na tela: não reconstrói nada.
+      if (snapshot == _snapshot && !_loading && !_error) return;
+
       setState(() {
         _profile = ProfileData.fromMap(row);
         _posts = posts;
         _extras = extras;
         _loading = false;
         _error = false;
+        _snapshot = snapshot;
       });
+      AppCache.write(_cacheKey, payload);
     } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = true;
-      });
+      // Com cache na tela, falha de rede passa em silêncio.
+      if (_profile == null) {
+        setState(() {
+          _loading = false;
+          _error = true;
+        });
+      }
     }
   }
 
@@ -137,9 +185,25 @@ class _ProfileState extends State<Profile> {
 
   // ------------------------------------------------------------------- UI
 
+  Widget _card({
+    required Widget child,
+    EdgeInsets padding = const EdgeInsets.all(20),
+    EdgeInsets margin = const EdgeInsets.fromLTRB(12, 0, 12, 12),
+  }) {
+    return Container(
+      margin: margin,
+      padding: padding,
+      clipBehavior: Clip.antiAlias,
+      decoration: Brand.card(radius: 26),
+      child: child,
+    );
+  }
+
   Widget _cameraButton(VoidCallback onTap) {
     return Material(
-      color: Colors.grey[200],
+      color: Colors.white,
+      elevation: 3,
+      shadowColor: Color(0x406F3ED6),
       shape: CircleBorder(),
       child: InkWell(
         customBorder: CircleBorder(),
@@ -150,10 +214,39 @@ class _ProfileState extends State<Profile> {
               ? SizedBox(
                   height: 22,
                   width: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Brand.pink,
+                  ),
                 )
-              : Icon(Icons.photo_camera, size: 22, color: Colors.grey[900]),
+              : Icon(Icons.photo_camera, size: 22, color: Brand.pink),
         ),
+      ),
+    );
+  }
+
+  Widget _infoPill(IconData icon, String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Brand.lilac, width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: Brand.pink),
+          SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.lato(
+                  color: Brand.ink, fontSize: 14, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -174,25 +267,35 @@ class _ProfileState extends State<Profile> {
                 left: 0,
                 right: 0,
                 height: 190,
-                child: Container(
-                  color: Colors.orange[50],
-                  child: p.coverUrl != null
-                      ? GestureDetector(
-                          onTap: () => openImageViewer(context, p.coverUrl!),
-                          child: Image.network(
-                            p.coverUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stack) =>
-                                Container(color: Colors.orange[50]),
-                          ),
-                        )
-                      : null,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Brand.peach, Brand.blush, Brand.lilac],
+                      ),
+                    ),
+                    child: p.coverUrl != null
+                        ? GestureDetector(
+                            onTap: () => openImageViewer(context, p.coverUrl!),
+                            child: CachedNetworkImage(
+                              imageUrl: p.coverUrl!,
+                              width: double.infinity,
+                              height: 190,
+                              fit: BoxFit.cover,
+                              errorWidget: (context, _, __) => SizedBox.shrink(),
+                            ),
+                          )
+                        : null,
+                  ),
                 ),
               ),
               if (_isMe)
                 Positioned(
-                  right: 12,
-                  top: 190 - 12 - 40,
+                  right: 14,
+                  top: 190 - 14 - 40,
                   child: _cameraButton(() => _changeImage(cover: true)),
                 ),
               Positioned(
@@ -210,38 +313,51 @@ class _ProfileState extends State<Profile> {
                               ? () => openImageViewer(context, p.avatarUrl!)
                               : null,
                           child: Container(
-                            padding: const EdgeInsets.all(4),
+                            padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
-                              color: Colors.white,
                               shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Brand.pinkVivid, Brand.purple],
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black12,
-                                  blurRadius: 8,
+                                  color: Color(0x406F3ED6),
+                                  blurRadius: 16,
+                                  offset: Offset(0, 6),
                                 ),
                               ],
                             ),
-                            child: CircleAvatar(
-                              radius: 64,
-                              backgroundColor: Colors.orange[100],
-                              backgroundImage:
-                                  hasAvatar ? NetworkImage(p.avatarUrl!) : null,
-                              child: hasAvatar
-                                  ? null
-                                  : Text(
-                                      p.name[0].toUpperCase(),
-                                      style: GoogleFonts.lato(
-                                          color: Colors.orange[800],
-                                          fontSize: 48,
-                                          fontWeight: FontWeight.bold),
-                                    ),
+                            child: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: CircleAvatar(
+                                radius: 60,
+                                backgroundColor: Brand.lilac,
+                                backgroundImage: hasAvatar
+                                    ? CachedNetworkImageProvider(p.avatarUrl!)
+                                    : null,
+                                child: hasAvatar
+                                    ? null
+                                    : Text(
+                                        p.name[0].toUpperCase(),
+                                        style: GoogleFonts.playfairDisplay(
+                                            color: Brand.link,
+                                            fontSize: 48,
+                                            fontWeight: FontWeight.bold),
+                                      ),
+                              ),
                             ),
                           ),
                         ),
                         if (_isMe)
                           Positioned(
-                            right: 2,
-                            bottom: 6,
+                            right: 0,
+                            bottom: 4,
                             child: _cameraButton(
                                 () => _changeImage(cover: false)),
                           ),
@@ -253,17 +369,14 @@ class _ProfileState extends State<Profile> {
             ],
           ),
         ),
-        SizedBox(height: 8),
+        SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text(
             p.name,
             textAlign: TextAlign.center,
-            style: GoogleFonts.lato(
-                color: Colors.grey[900],
-                fontSize: 26,
-                letterSpacing: 0.5,
-                fontWeight: FontWeight.bold),
+            style: GoogleFonts.playfairDisplay(
+                color: Brand.ink, fontSize: 28, fontWeight: FontWeight.bold),
           ),
         ),
         if (p.username.isNotEmpty)
@@ -273,34 +386,22 @@ class _ProfileState extends State<Profile> {
               '@${p.username}',
               textAlign: TextAlign.center,
               style: GoogleFonts.lato(
-                  color: Colors.grey[600],
+                  color: Brand.link,
                   fontSize: 16,
                   letterSpacing: 1,
-                  fontWeight: FontWeight.normal),
+                  fontWeight: FontWeight.bold),
             ),
           ),
         Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: postsLabel,
-                  style: GoogleFonts.lato(
-                      color: Colors.grey[900],
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold),
-                ),
-                TextSpan(
-                  text: ' posts',
-                  style: GoogleFonts.lato(
-                      color: Colors.grey[800],
-                      fontSize: 16,
-                      fontWeight: FontWeight.normal),
-                ),
-              ],
-            ),
-            textAlign: TextAlign.center,
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _infoPill(Icons.grid_view_rounded, '$postsLabel posts'),
+              if (p.city != null) _infoPill(Icons.location_on, p.city!),
+            ],
           ),
         ),
         if (p.bio.isNotEmpty)
@@ -310,7 +411,7 @@ class _ProfileState extends State<Profile> {
               p.bio,
               textAlign: TextAlign.center,
               style: GoogleFonts.lato(
-                  color: Colors.grey[800],
+                  color: Brand.ink,
                   fontSize: 15,
                   letterSpacing: 0.5,
                   fontWeight: FontWeight.normal),
@@ -322,53 +423,19 @@ class _ProfileState extends State<Profile> {
             child: Text(
               'Adicionar bio',
               style: GoogleFonts.lato(
-                  color: Colors.orange, fontWeight: FontWeight.bold),
-            ),
-          ),
-        if (p.city != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.location_on, size: 20, color: Colors.grey[900]),
-                SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    p.city!,
-                    style: GoogleFonts.lato(
-                        color: Colors.grey[900],
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
+                  color: Brand.link, fontWeight: FontWeight.bold),
             ),
           ),
         if (_isMe)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.orange[800],
-                side: BorderSide(color: Colors.orange),
-                minimumSize: Size.fromHeight(44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+            child: GradientButton(
+              label: 'Editar perfil',
+              height: 46,
               onPressed: _openEdit,
-              icon: Icon(Icons.edit, size: 18),
-              label: Text(
-                'Editar perfil',
-                style: GoogleFonts.lato(
-                    fontSize: 15,
-                    letterSpacing: 1,
-                    fontWeight: FontWeight.bold),
-              ),
             ),
           ),
-        SizedBox(height: 16),
+        SizedBox(height: 18),
       ],
     );
   }
@@ -377,24 +444,22 @@ class _ProfileState extends State<Profile> {
     Widget tab(String label, int index) {
       final selected = _tab == index;
       return Expanded(
-        child: InkWell(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _tab = index),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 14),
+          child: AnimatedContainer(
+            duration: Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 11),
             decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: selected ? Colors.orange : Colors.transparent,
-                  width: 3,
-                ),
-              ),
+              gradient: selected ? Brand.gradient : null,
+              borderRadius: BorderRadius.circular(26),
             ),
             child: Text(
               label,
               textAlign: TextAlign.center,
               style: GoogleFonts.lato(
-                  color: selected ? Colors.orange[800] : Colors.grey[600],
-                  fontSize: 17,
+                  color: selected ? Colors.white : Brand.inkSoft,
+                  fontSize: 16,
                   letterSpacing: 1,
                   fontWeight: FontWeight.bold),
             ),
@@ -404,12 +469,9 @@ class _ProfileState extends State<Profile> {
     }
 
     return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Colors.grey.shade300, width: 4),
-          bottom: BorderSide(color: Colors.grey.shade200),
-        ),
-      ),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+      padding: const EdgeInsets.all(5),
+      decoration: Brand.card(radius: 30),
       child: Row(children: [tab('Tudo', 0), tab('Fotos', 1)]),
     );
   }
@@ -420,16 +482,23 @@ class _ProfileState extends State<Profile> {
     void add(IconData icon, String text) {
       rows.add(
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 9),
           child: Row(
             children: [
-              Icon(icon, size: 26, color: Colors.grey[900]),
-              SizedBox(width: 18),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Brand.background,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 20, color: Brand.pink),
+              ),
+              SizedBox(width: 14),
               Expanded(
                 child: Text(
                   text,
                   style: GoogleFonts.lato(
-                      color: Colors.grey[900],
+                      color: Brand.ink,
                       fontSize: 16,
                       fontWeight: FontWeight.bold),
                 ),
@@ -449,8 +518,7 @@ class _ProfileState extends State<Profile> {
 
     if (rows.isEmpty && !_isMe) return SizedBox.shrink();
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+    return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -460,24 +528,29 @@ class _ProfileState extends State<Profile> {
                 child: Text(
                   'Dados pessoais',
                   style: GoogleFonts.lato(
-                      color: Colors.grey[900],
-                      fontSize: 20,
+                      color: Brand.ink,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold),
                 ),
               ),
               if (_isMe)
-                IconButton(
-                  icon: Icon(Icons.edit_outlined, color: Colors.grey[700]),
-                  onPressed: _openEdit,
+                InkWell(
+                  customBorder: CircleBorder(),
+                  onTap: _openEdit,
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(Icons.edit_outlined, color: Brand.pink),
+                  ),
                 ),
             ],
           ),
+          SizedBox(height: 4),
           if (rows.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 'Toque no lápis para adicionar cidade, nascimento e gênero.',
-                style: GoogleFonts.lato(color: Colors.grey[600], fontSize: 14),
+                style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 14),
               ),
             )
           else
@@ -712,20 +785,23 @@ class _ProfileState extends State<Profile> {
 
   Widget _composerRow(ProfileData p) {
     final hasAvatar = p.avatarUrl != null;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      decoration: Brand.card(radius: 26),
       child: Row(
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: Colors.orange[100],
-            backgroundImage: hasAvatar ? NetworkImage(p.avatarUrl!) : null,
+            backgroundColor: Brand.lilac,
+            backgroundImage:
+                hasAvatar ? CachedNetworkImageProvider(p.avatarUrl!) : null,
             child: hasAvatar
                 ? null
                 : Text(
                     p.name[0].toUpperCase(),
                     style: GoogleFonts.lato(
-                        color: Colors.orange[800], fontWeight: FontWeight.bold),
+                        color: Brand.link, fontWeight: FontWeight.bold),
                   ),
           ),
           SizedBox(width: 12),
@@ -736,12 +812,12 @@ class _ProfileState extends State<Profile> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
                 decoration: BoxDecoration(
-                  color: Colors.grey[200],
+                  color: Brand.background,
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Text(
                   'No que você está pensando?',
-                  style: GoogleFonts.lato(color: Colors.grey[700], fontSize: 15),
+                  style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 15),
                 ),
               ),
             ),
@@ -760,13 +836,11 @@ class _ProfileState extends State<Profile> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 30, 20, 8),
+          padding: const EdgeInsets.fromLTRB(22, 10, 20, 10),
           child: Text(
             'Posts',
-            style: GoogleFonts.lato(
-                color: Colors.grey[900],
-                fontSize: 20,
-                fontWeight: FontWeight.bold),
+            style: GoogleFonts.playfairDisplay(
+                color: Brand.ink, fontSize: 24, fontWeight: FontWeight.bold),
           ),
         ),
         if (_isMe) _composerRow(p),
@@ -776,7 +850,7 @@ class _ProfileState extends State<Profile> {
             child: Text(
               'Nenhuma postagem ainda.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.lato(color: Colors.grey[500], fontSize: 15),
+              style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 15),
             ),
           )
         else
@@ -799,29 +873,34 @@ class _ProfileState extends State<Profile> {
     }
 
     if (urls.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(40),
+      return _card(
+        padding: const EdgeInsets.all(36),
         child: Text(
           'Nenhuma foto ainda.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.lato(color: Colors.grey[500], fontSize: 15),
+          style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 15),
         ),
       );
     }
 
-    return GridView.count(
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      crossAxisCount: 3,
-      mainAxisSpacing: 3,
-      crossAxisSpacing: 3,
-      padding: const EdgeInsets.all(3),
-      children: urls
-          .map((u) => GestureDetector(
-                onTap: () => openImageViewer(context, u),
-                child: networkImage(u),
-              ))
-          .toList(),
+    return _card(
+      padding: const EdgeInsets.all(8),
+      child: GridView.count(
+        shrinkWrap: true,
+        physics: NeverScrollableScrollPhysics(),
+        crossAxisCount: 3,
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
+        children: urls
+            .map((u) => GestureDetector(
+                  onTap: () => openImageViewer(context, u),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: networkImage(u),
+                  ),
+                ))
+            .toList(),
+      ),
     );
   }
 
@@ -833,7 +912,7 @@ class _ProfileState extends State<Profile> {
     if (p == null) {
       body = Center(
         child: _loading
-            ? CircularProgressIndicator()
+            ? CircularProgressIndicator(color: Brand.pink)
             : Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -842,8 +921,7 @@ class _ProfileState extends State<Profile> {
                     Text(
                       'Não foi possível carregar o perfil.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.lato(
-                          color: Colors.grey[700], fontSize: 15),
+                      style: GoogleFonts.lato(color: Brand.ink, fontSize: 15),
                     ),
                     TextButton(
                       onPressed: () {
@@ -856,7 +934,7 @@ class _ProfileState extends State<Profile> {
                       child: Text(
                         'Tentar de novo',
                         style: GoogleFonts.lato(
-                            color: Colors.orange, fontWeight: FontWeight.bold),
+                            color: Brand.link, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -865,7 +943,7 @@ class _ProfileState extends State<Profile> {
       );
     } else {
       body = RefreshIndicator(
-        color: Colors.orange,
+        color: Brand.pink,
         onRefresh: _load,
         child: SingleChildScrollView(
           physics: AlwaysScrollableScrollPhysics(),
@@ -876,7 +954,10 @@ class _ProfileState extends State<Profile> {
               _buildTabs(),
               if (_tab == 0) ...[
                 _buildPersonalData(p),
-                _buildConnections(),
+                _card(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: _buildConnections(),
+                ),
                 _buildPosts(p),
               ] else
                 _buildPhotos(),
@@ -890,12 +971,13 @@ class _ProfileState extends State<Profile> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
-        iconTheme: IconThemeData(color: Colors.grey[800]),
+        scrolledUnderElevation: 0,
+        backgroundColor: Brand.background,
+        iconTheme: IconThemeData(color: Brand.ink),
         title: Text(
           p?.name ?? '',
           style: GoogleFonts.lato(
-              color: Colors.grey[800],
+              color: Brand.ink,
               fontSize: 17,
               letterSpacing: 1,
               fontWeight: FontWeight.bold),
@@ -904,7 +986,7 @@ class _ProfileState extends State<Profile> {
           if (_isMe && p != null)
             IconButton(
               tooltip: 'Editar perfil',
-              icon: Icon(Icons.edit, color: Colors.grey[800]),
+              icon: Icon(Icons.edit, color: Brand.ink),
               onPressed: _openEdit,
             ),
           if (_isMe)
@@ -922,7 +1004,7 @@ class _ProfileState extends State<Profile> {
         ],
         centerTitle: true,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: Brand.background,
       body: body,
     );
   }
