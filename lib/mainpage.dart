@@ -5,6 +5,7 @@ import 'package:walkthrough1/feedui/second.dart';
 import 'package:walkthrough1/feedui/third.dart';
 import 'package:walkthrough1/status.dart';
 import 'package:walkthrough1/posts_feed.dart';
+import 'package:walkthrough1/brand.dart';
 
 import 'feedui/first.dart';
 import 'feedui/fivth.dart';
@@ -15,7 +16,7 @@ class MainPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Brand.background,
         body: SingleChildScrollView(
           child: Column(
             children: [
