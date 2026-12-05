@@ -1,39 +1,208 @@
+import 'dart:convert';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:walkthrough1/status_full.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/app_cache.dart';
+import 'package:walkthrough1/brand.dart';
+import 'package:walkthrough1/post_card.dart';
+import 'package:walkthrough1/status_create.dart';
+import 'package:walkthrough1/status_data.dart';
+import 'package:walkthrough1/status_viewer.dart';
 
-class Status extends StatelessWidget {
+/// Faixa de status (stories) da Home.
+///
+/// - Mostra na hora o cache local (Hive) e atualiza em segundo plano.
+/// - Só reconstrói quando algo mudou.
+/// - Novos status chegam sozinhos (Supabase Realtime).
+class Status extends StatefulWidget {
+  Status({Key? key}) : super(key: key);
+
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Row(
+  _StatusState createState() => _StatusState();
+}
+
+class _StatusState extends State<Status> {
+  static const String _cacheKey = 'statuses';
+
+  StatusData _data = StatusData.empty();
+  String? _snapshot;
+  RealtimeChannel? _channel;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreCache();
+    statusRefresh.addListener(_load);
+    postsRefresh.addListener(_load); // avatar novo depois de editar o perfil
+    _load();
+    _subscribe();
+    purgeMyExpiredStatuses();
+  }
+
+  @override
+  void dispose() {
+    statusRefresh.removeListener(_load);
+    postsRefresh.removeListener(_load);
+    final channel = _channel;
+    if (channel != null) {
+      Supabase.instance.client.removeChannel(channel);
+    }
+    super.dispose();
+  }
+
+  // ------------------------------------------------------------------ cache
+
+  void _restoreCache() {
+    final cached = AppCache.read(_cacheKey);
+    if (cached is! Map) return;
+    try {
+      _data = StatusData.fromJson(Map<String, dynamic>.from(cached));
+      _snapshot = jsonEncode(_data.toJson());
+    } catch (_) {
+      _data = StatusData.empty();
+    }
+  }
+
+  void _saveCache() {
+    final json = _data.toJson();
+    _snapshot = jsonEncode(json);
+    AppCache.write(_cacheKey, json);
+  }
+
+  // ------------------------------------------------------------------- rede
+
+  Future<void> _load() async {
+    try {
+      final fresh = await fetchStatuses();
+      if (!mounted) return;
+
+      final json = fresh.toJson();
+      final snapshot = jsonEncode(json);
+      if (snapshot == _snapshot) return; // nada mudou: não reconstrói
+
+      setState(() {
+        _data = fresh;
+        _snapshot = snapshot;
+      });
+      AppCache.write(_cacheKey, json);
+    } catch (_) {
+      // Com cache na tela, falha de rede passa em silêncio.
+    }
+  }
+
+  void _subscribe() {
+    final client = Supabase.instance.client;
+    _channel = client
+        .channel('status-feed')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'statuses',
+          callback: (_) => _load(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.delete,
+          schema: 'public',
+          table: 'statuses',
+          callback: (_) => _load(),
+        )
+        .subscribe();
+  }
+
+  // ------------------------------------------------------------------- ações
+
+  Future<void> _openCreate() async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => CreateStatusPage(),
+      ),
+    );
+    if (created == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Status publicado por 24 horas!')),
+      );
+    }
+  }
+
+  Future<void> _openViewer(List<StatusGroup> playlist, int start) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => StatusViewerPage(
+          groups: playlist,
+          initialIndex: start,
+          seen: _data.seen,
+          onSeen: (_) {
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() {}); // anéis atualizados
+      _saveCache();
+    }
+  }
+
+  // --------------------------------------------------------------------- UI
+
+  /// Mesmo desenho do fork: círculo com anel amarelo, nome embaixo e,
+  /// no primeiro item, o botão + laranja.
+  /// Anel amarelo = ainda não visto; anel branco = já visto.
+  Widget _tile({
+    required String label,
+    required String avatarUrl,
+    required String initial,
+    required bool unseen,
+    required VoidCallback onTap,
+    VoidCallback? onPlus,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
         children: [
-          Column(
-            children: [
-              Container(
-                decoration: new BoxDecoration(color: Colors.white),
-                height: 100,
-                child: Stack(
-                  children: <Widget>[
-                    Container(
-                        height: 78,
-                        width: 71,
-                        margin: const EdgeInsets.only(
-                            left: 15.0, right: 15, top: 25, bottom: 5),
-                        padding: const EdgeInsets.all(2.0),
-                        decoration: BoxDecoration(
-                            border:
-                                Border.all(color: Colors.yellow[600]!, width: 2),
-                            borderRadius: BorderRadius.circular(140)),
-                        child: CircleAvatar(
-                          backgroundImage: NetworkImage(
-                            'https://cdn.now.howstuffworks.com/media-content/0b7f4e9b-f59c-4024-9f06-b3dc12850ab7-1920-1080.jpg',
-                          ),
-                        )),
-                    Positioned(
-                      bottom: 7,
-                      right: 15, //give the values according to your requirement
+          Container(
+            decoration: new BoxDecoration(color: Colors.white),
+            height: 100,
+            width: 87,
+            child: Stack(
+              children: <Widget>[
+                Container(
+                  height: 78,
+                  width: 71,
+                  margin: const EdgeInsets.only(
+                      left: 8.0, right: 8, top: 25, bottom: 5),
+                  padding: const EdgeInsets.all(2.0),
+                  decoration: BoxDecoration(
+                      border: Border.all(
+                          color: unseen ? Colors.yellow[600]! : Colors.white,
+                          width: 2),
+                      borderRadius: BorderRadius.circular(140)),
+                  child: CircleAvatar(
+                    backgroundColor: Brand.lilac,
+                    backgroundImage: avatarUrl.isNotEmpty
+                        ? CachedNetworkImageProvider(avatarUrl)
+                        : null,
+                    child: avatarUrl.isEmpty
+                        ? Text(
+                            initial,
+                            style: GoogleFonts.lato(
+                                color: Brand.link,
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold),
+                          )
+                        : null,
+                  ),
+                ),
+                if (onPlus != null)
+                  Positioned(
+                    bottom: 7,
+                    right: 8, //give the values according to your requirement
+                    child: GestureDetector(
+                      onTap: onPlus,
                       child: Material(
                           color: Colors.orange,
                           elevation: 10,
@@ -47,144 +216,74 @@ class Status extends StatelessWidget {
                             ),
                           )),
                     ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 8.0),
-                child: Text(
-                  'Sound Byte',
-                  style: GoogleFonts.lato(
-                      color: Colors.grey[700],
-                      fontSize: 12,
-                      letterSpacing: 1,
-                      fontWeight: FontWeight.normal),
-                ),
-              ),
-            ],
-          ),
-          Column(
-            children: [
-              Container(
-                decoration: new BoxDecoration(color: Colors.white),
-                height: 100,
-                child: Stack(
-                  children: <Widget>[
-                    Container(
-                        height: 78,
-                        width: 71,
-                        margin: const EdgeInsets.only(
-                            left: 12.0, top: 21, bottom: 0),
-                        padding: const EdgeInsets.all(2.0),
-                        decoration: BoxDecoration(
-                            border: Border.all(color: Colors.white, width: 2),
-                            borderRadius: BorderRadius.circular(140)),
-                        child: CircleAvatar(
-                          backgroundImage: NetworkImage(
-                            'https://thebodyisnotanapology.com/wp-content/uploads/2018/02/pexels-photo-459947.jpg',
-                          ),
-                        )),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 10.0),
-                child: Text(
-                  'Chris Pyne',
-                  style: GoogleFonts.lato(
-                      color: Colors.grey[700],
-                      fontSize: 12,
-                      letterSpacing: 1,
-                      fontWeight: FontWeight.normal),
-                ),
-              ),
-            ],
-          ),
-          InkWell(
-            onTap: () {
-              var route = new MaterialPageRoute(
-                builder: (BuildContext context) => new StatusFull(),
-              );
-
-              Navigator.of(context).push(route);
-            },
-            child: Column(
-              children: [
-                Container(
-                  decoration: new BoxDecoration(color: Colors.white),
-                  height: 100,
-                  child: Stack(
-                    children: <Widget>[
-                      Container(
-                          height: 78,
-                          width: 71,
-                          margin: const EdgeInsets.only(
-                              left: 20.0, top: 25, bottom: 5),
-                          padding: const EdgeInsets.all(2.0),
-                          decoration: BoxDecoration(
-                              border: Border.all(
-                                  color: Colors.yellow[600]!, width: 2),
-                              borderRadius: BorderRadius.circular(140)),
-                          child: CircleAvatar(
-                            backgroundImage: NetworkImage(
-                              'https://post.healthline.com/wp-content/uploads/2019/02/How-to-Become-a-Better-Person-in-12-Steps_1200x628-facebook.jpg',
-                            ),
-                          )),
-                    ],
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 24.0),
-                  child: Text(
-                    'Matt Redman',
-                    style: GoogleFonts.lato(
-                        color: Colors.grey[700],
-                        fontSize: 12,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.normal),
-                  ),
-                ),
               ],
             ),
           ),
-          Column(
-            children: [
-              Container(
-                decoration: new BoxDecoration(color: Colors.white),
-                height: 100,
-                child: Stack(
-                  children: <Widget>[
-                    Container(
-                        height: 78,
-                        width: 71,
-                        margin: const EdgeInsets.only(
-                            left: 25.0, top: 25, bottom: 5),
-                        padding: const EdgeInsets.all(2.0),
-                        decoration: BoxDecoration(
-                            border:
-                                Border.all(color: Colors.yellow[600]!, width: 2),
-                            borderRadius: BorderRadius.circular(140)),
-                        child: CircleAvatar(
-                          backgroundImage: NetworkImage(
-                            'https://resize.indiatvnews.com/en/resize/newbucket/1200_-/2019/11/virat-kohli-1574240907.jpg',
-                          ),
-                        )),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 20.0),
-                child: Text(
-                  'Virat Kholi',
-                  style: GoogleFonts.lato(
-                      color: Colors.grey[700],
-                      fontSize: 12,
-                      letterSpacing: 1,
-                      fontWeight: FontWeight.normal),
-                ),
-              ),
-            ],
+          SizedBox(
+            width: 87,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.lato(
+                  color: Colors.grey[700],
+                  fontSize: 12,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.normal),
+            ),
           ),
+        ],
+      ),
+    );
+  }
+
+  String _shortName(String name) {
+    final first = name.trim().split(' ').first;
+    return first.isEmpty ? 'Usuário' : first;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final split = _data.split();
+    final mine = split.mine;
+    final others = split.others;
+
+    // Ordem de reprodução: meu status (se houver) e depois os das pessoas.
+    final playlist = <StatusGroup>[if (mine != null) mine, ...others];
+
+    final myName = _data.meName.isNotEmpty ? _data.meName : 'Você';
+
+    return Container(
+      color: Colors.white,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        children: [
+          // Primeiro item: o meu status, com o botão + laranja.
+          _tile(
+            label: _shortName(myName),
+            avatarUrl: _data.meAvatar,
+            initial: myName[0].toUpperCase(),
+            unseen: true,
+            onTap: () {
+              if (mine == null) {
+                _openCreate();
+              } else {
+                _openViewer(playlist, 0);
+              }
+            },
+            onPlus: _openCreate,
+          ),
+          for (var i = 0; i < others.length; i++)
+            _tile(
+              label: _shortName(others[i].name),
+              avatarUrl: others[i].avatarUrl,
+              initial: others[i].name[0].toUpperCase(),
+              unseen: !others[i].allSeen(_data.seen),
+              onTap: () => _openViewer(playlist, (mine != null ? 1 : 0) + i),
+            ),
         ],
       ),
     );
