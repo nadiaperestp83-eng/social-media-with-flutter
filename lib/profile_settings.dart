@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/app_cache.dart';
 
 /// Sheet estilo iOS com as configurações da conta (Sair / Excluir conta).
 Future<void> showProfileSettingsSheet(BuildContext context) {
@@ -43,6 +44,7 @@ Future<void> _signOut(BuildContext context) async {
   try {
     await Supabase.instance.client.auth.signOut();
   } catch (_) {}
+  await AppCache.clear();
 }
 
 void _confirmDelete(BuildContext context) {
@@ -137,6 +139,7 @@ Future<void> _deleteAccount(BuildContext context) async {
 
   navigator.pop(); // fecha o "Excluindo conta..."
   navigator.popUntil((route) => route.isFirst);
+  await AppCache.clear();
   try {
     // A conta já não existe: só limpa a sessão local.
     await client.auth.signOut(scope: SignOutScope.local);
