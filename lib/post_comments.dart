@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/brand.dart';
 
 /// Folha de comentários (comentar, responder, curtir e apagar), estilo Facebook.
 Future<void> showCommentsSheet(
@@ -285,13 +286,13 @@ class _CommentsSheetState extends State<_CommentsSheet> {
   Widget _avatar(_Comment c, double radius) {
     return CircleAvatar(
       radius: radius,
-      backgroundColor: Colors.orange[100],
+      backgroundColor: Brand.lilac,
       backgroundImage: c.avatarUrl.isNotEmpty ? NetworkImage(c.avatarUrl) : null,
       child: c.avatarUrl.isEmpty
           ? Text(
               c.name[0].toUpperCase(),
               style: GoogleFonts.lato(
-                  color: Colors.orange[800],
+                  color: Brand.link,
                   fontSize: radius * 0.9,
                   fontWeight: FontWeight.bold),
             )
@@ -323,7 +324,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.grey[200],
+                      color: Brand.background,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -359,7 +360,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         child: Text(
                           'Curtir',
                           style: actionStyle.copyWith(
-                              color: liked ? Colors.orange[800] : Colors.grey[600]),
+                              color: liked ? Brand.link : Colors.grey[600]),
                         ),
                       ),
                       SizedBox(width: 14),
@@ -472,7 +473,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             Expanded(child: _buildList()),
             if (_replyTo != null)
               Container(
-                color: Colors.grey[100],
+                color: Brand.background,
                 padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
                 child: Row(
                   children: [
@@ -519,7 +520,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         decoration: InputDecoration(
                           hintText: 'Escreva um comentário...',
                           filled: true,
-                          fillColor: Colors.grey[200],
+                          fillColor: Brand.background,
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 10),
                           border: OutlineInputBorder(
@@ -536,7 +537,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Icon(Icons.send, color: Colors.orange),
+                          : Icon(Icons.send, color: Brand.pink),
                       onPressed: _sending ? null : _send,
                     ),
                   ],
