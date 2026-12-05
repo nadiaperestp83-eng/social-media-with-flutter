@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/auth_widgets.dart';
+import 'package:walkthrough1/brand.dart';
 
 // ---------------------------------------------------------------------------
 // Modelo
@@ -120,7 +121,7 @@ Widget _sheetHeader({
             child: Text(
               actionLabel,
               style: GoogleFonts.lato(
-                  color: Colors.orange,
+                  color: Brand.pink,
                   fontSize: 16,
                   fontWeight: FontWeight.bold),
             ),
@@ -262,7 +263,7 @@ class _TagPeopleSheetState extends State<_TagPeopleSheet> {
                       padding: const EdgeInsets.only(right: 8.0),
                       child: InputChip(
                         label: Text(u.label),
-                        backgroundColor: Colors.orange[50],
+                        backgroundColor: Brand.lilac,
                         onDeleted: () => _toggle(u),
                       ),
                     );
@@ -300,11 +301,11 @@ class _TagPeopleSheetState extends State<_TagPeopleSheet> {
                   final initial = u.label.replaceAll('@', '')[0].toUpperCase();
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: Colors.orange[100],
+                      backgroundColor: Brand.lilac,
                       child: Text(
                         initial,
                         style: GoogleFonts.lato(
-                            color: Colors.orange[800],
+                            color: Brand.link,
                             fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -322,7 +323,7 @@ class _TagPeopleSheetState extends State<_TagPeopleSheet> {
                         : null,
                     trailing: Icon(
                       picked ? Icons.check_circle : Icons.circle_outlined,
-                      color: picked ? Colors.orange : Colors.grey[400],
+                      color: picked ? Brand.pink : Colors.grey[400],
                     ),
                     onTap: () => _toggle(u),
                   );
@@ -467,7 +468,7 @@ class _LocationSheetState extends State<_LocationSheet> {
                   if (typed.isNotEmpty)
                     ListTile(
                       leading: Icon(Icons.edit_location_alt,
-                          color: Colors.orange),
+                          color: Brand.pink),
                       title: Text(
                         'Usar “$typed”',
                         style: GoogleFonts.lato(
@@ -568,9 +569,9 @@ class _FeelingSheet extends StatelessWidget {
           children: [
             _sheetHeader(title: 'Como você está?'),
             TabBar(
-              labelColor: Colors.orange,
+              labelColor: Brand.pink,
               unselectedLabelColor: Colors.grey[600],
-              indicatorColor: Colors.orange,
+              indicatorColor: Brand.pink,
               tabs: [
                 Tab(text: 'Sentimento'),
                 Tab(text: 'Atividade'),
