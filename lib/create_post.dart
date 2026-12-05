@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/app_cache.dart';
 import 'package:walkthrough1/auth_widgets.dart';
 import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/post_pickers.dart';
@@ -60,6 +62,8 @@ class _CreatePostPageState extends State<CreatePostPage> {
 
   bool _loading = false;
   String? _error;
+  bool _published = false;
+  Timer? _draftTimer;
 
   bool get _canPost =>
       !_loading && (_controller.text.trim().isNotEmpty || _media.isNotEmpty);
@@ -67,11 +71,36 @@ class _CreatePostPageState extends State<CreatePostPage> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() => setState(() {}));
+
+    // Restaura o rascunho que não chegou a ser publicado.
+    final draft = AppCache.read('draft');
+    if (draft is String && draft.isNotEmpty) _controller.text = draft;
+
+    _controller.addListener(() {
+      setState(() {});
+      _scheduleDraftSave();
+    });
+  }
+
+  void _scheduleDraftSave() {
+    _draftTimer?.cancel();
+    _draftTimer = Timer(Duration(milliseconds: 500), _saveDraft);
+  }
+
+  void _saveDraft() {
+    if (_published) return;
+    final text = _controller.text;
+    if (text.trim().isEmpty) {
+      AppCache.remove('draft');
+    } else {
+      AppCache.write('draft', text);
+    }
   }
 
   @override
   void dispose() {
+    _draftTimer?.cancel();
+    _saveDraft();
     _controller.dispose();
     super.dispose();
   }
@@ -206,6 +235,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
         'feeling': _feeling,
       });
 
+      _published = true;
+      _draftTimer?.cancel();
+      await AppCache.remove('draft');
       postsRefresh.value++;
       if (!mounted) return;
       Navigator.of(context).pop(true);
