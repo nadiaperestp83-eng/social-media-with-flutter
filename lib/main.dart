@@ -19,7 +19,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/app_cache.dart';
 import 'package:walkthrough1/auth_gate.dart';
+import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/connections.dart';
 import 'package:walkthrough1/create_post.dart';
 import 'package:walkthrough1/env.dart';
@@ -31,11 +33,20 @@ import 'package:walkthrough1/profile.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await AppCache.init();
+
   if (Env.isConfigured) {
     await Supabase.initialize(
       url: Env.supabaseUrl,
       anonKey: Env.supabaseAnonKey,
     );
+
+    final auth = Supabase.instance.client.auth;
+    await AppCache.bindUser(auth.currentUser?.id);
+    auth.onAuthStateChange.listen((state) {
+      final uid = state.session?.user.id;
+      if (uid != null) AppCache.bindUser(uid);
+    });
   }
 
   runApp(MyApp());
@@ -63,6 +74,11 @@ class MyNavigationBar extends StatefulWidget {
 
 class _MyNavigationBarState extends State<MyNavigationBar> {
   int _selectedIndex = 0;
+
+  // As abas são criadas uma única vez, na primeira visita, e ficam vivas
+  // (IndexedStack): trocar de aba não reconstrói nem recarrega a tela.
+  final List<bool> _visited = [true, false, false, false, false];
+
   static List<Widget> _widgetOptions = <Widget>[
     MainPage(),
     Profile(),
@@ -77,8 +93,11 @@ class _MyNavigationBarState extends State<MyNavigationBar> {
       _openCreatePost();
       return;
     }
+    final page = barIndex < 2 ? barIndex : barIndex - 1;
+    if (page == _selectedIndex) return;
     setState(() {
-      _selectedIndex = barIndex < 2 ? barIndex : barIndex - 1;
+      _selectedIndex = page;
+      _visited[page] = true;
     });
   }
 
@@ -96,65 +115,87 @@ class _MyNavigationBarState extends State<MyNavigationBar> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: _widgetOptions.elementAt(_selectedIndex),
+      backgroundColor: Brand.background,
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: List<Widget>.generate(
+          _widgetOptions.length,
+          (i) => _visited[i] ? _widgetOptions[i] : SizedBox.shrink(),
+        ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x146F3ED6),
+              blurRadius: 20,
+              offset: Offset(0, -4),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
-                icon: Icon(
-                  Icons.home,
-                  // color: Colors.grey[500],
-                ),
-                label: '',
-                backgroundColor: Colors.green),
-            BottomNavigationBarItem(
-                icon: Icon(
-                  Icons.person,
-                ),
-                label: '',
-                backgroundColor: Colors.yellow),
-            BottomNavigationBarItem(
-              icon: Icon(
-                Icons.add_circle,
-                size: 38,
-                color: Colors.orange,
-              ),
+              icon: Icon(Icons.home),
               label: '',
-              backgroundColor: Colors.blue,
             ),
             BottomNavigationBarItem(
-              icon: Icon(
-                Icons.search,
-              ),
+              icon: Icon(Icons.person),
               label: '',
-              backgroundColor: Colors.blue,
+            ),
+            BottomNavigationBarItem(
+              icon: _PlusIcon(),
+              label: '',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.search),
+              label: '',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.location_on),
               label: '',
-              backgroundColor: Colors.blue,
             ),
             BottomNavigationBarItem(
-              icon: Icon(
-                Icons.notification_important_outlined,
-              ),
+              icon: Icon(Icons.notification_important_outlined),
               label: '',
-              backgroundColor: Colors.blue,
             ),
           ],
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
-          // selectedItemColor: Colors.orange,
-
-          unselectedItemColor: Colors.grey[500],
-          selectedFontSize: 14,
-          unselectedFontSize: 14,
+          showSelectedLabels: false,
+          showUnselectedLabels: false,
+          unselectedItemColor: Brand.inkSoft,
+          selectedItemColor: Brand.pink,
           onTap: _onItemTapped,
           currentIndex: _selectedIndex < 2 ? _selectedIndex : _selectedIndex + 1,
-          selectedItemColor: Colors.orange,
           iconSize: 26,
-          elevation: 5),
+          elevation: 0,
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão "+" central com o gradiente roxo → rosa.
+class _PlusIcon extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        gradient: Brand.gradient,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x556F3ED6),
+            blurRadius: 14,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Icon(Icons.add, color: Colors.white, size: 28),
     );
   }
 }
