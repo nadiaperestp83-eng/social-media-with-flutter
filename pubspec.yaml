@@ -18,6 +18,11 @@ dependencies:
   # Fotos e GIFs nas postagens
   image_picker: ^1.1.2
 
+  # Cache local (Hive) e imagens em cache no disco
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  cached_network_image: ^3.4.1
+
   # Já usados na UI do fork (versões atualizadas)
   google_fonts: ^6.2.1
   http: ^1.2.2
