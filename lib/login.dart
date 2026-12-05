@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/auth_widgets.dart';
+import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/forgot_password.dart';
 import 'package:walkthrough1/signup.dart';
 
@@ -98,7 +99,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Text(
                   'Esqueci minha senha',
                   style: GoogleFonts.lato(
-                      color: Colors.orange,
+                      color: Brand.link,
                       fontSize: 14,
                       fontWeight: FontWeight.bold),
                 ),
@@ -126,7 +127,7 @@ class _LoginPageState extends State<LoginPage> {
                   child: Text(
                     'Cadastre-se',
                     style: GoogleFonts.lato(
-                        color: Colors.orange,
+                        color: Brand.link,
                         fontSize: 14,
                         fontWeight: FontWeight.bold),
                   ),
