@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/auth_widgets.dart';
+import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/post_pickers.dart';
 import 'package:walkthrough1/posts_feed.dart';
 
@@ -313,7 +314,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.lato(
-                          color: Colors.orange[800],
+                          color: Brand.link,
                           fontSize: 13,
                           fontWeight: FontWeight.bold),
                     ),
@@ -334,6 +335,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
   Widget _toolbar() {
     return Container(
       decoration: BoxDecoration(
+        color: Colors.white,
         border: Border(top: BorderSide(color: Colors.grey.shade300)),
       ),
       child: Row(
@@ -389,9 +391,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
     );
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Brand.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Brand.background,
         elevation: 0,
         titleSpacing: 0,
         leading: IconButton(
@@ -411,21 +413,25 @@ class _CreatePostPageState extends State<CreatePostPage> {
             child: Text(
               'Postar',
               style: GoogleFonts.lato(
-                  color: _canPost ? Colors.orange : Colors.grey[400],
+                  color: _canPost ? Brand.pink : Colors.grey[400],
                   fontSize: 18,
                   fontWeight: FontWeight.bold),
             ),
           ),
         ],
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1),
-        ),
       ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                clipBehavior: Clip.antiAlias,
+                decoration: Brand.card(radius: 26),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Row(
@@ -433,11 +439,11 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: Colors.orange[100],
+                    backgroundColor: Brand.lilac,
                     child: Text(
                       initial,
                       style: GoogleFonts.lato(
-                          color: Colors.orange[800],
+                          color: Brand.link,
                           fontSize: 20,
                           fontWeight: FontWeight.bold),
                     ),
@@ -457,7 +463,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: Colors.grey[200],
+                            color: Brand.background,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -484,7 +490,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             ),
             Expanded(
               child: Container(
-                color: Color(0xFFF0F2F5),
+                color: Brand.background,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 child: TextField(
                   controller: _controller,
@@ -512,6 +518,10 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 ),
               ),
             ),
+                  ],
+                ),
+              ),
+            ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -530,6 +540,12 @@ class _CreatePostPageState extends State<CreatePostPage> {
             if (keyboardOpen)
               _toolbar()
             else ...[
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                clipBehavior: Clip.antiAlias,
+                decoration: Brand.card(radius: 22),
+                child: Column(
+                  children: [
               _optionRow(
                 icon: Icons.photo_library,
                 color: Colors.green,
@@ -569,46 +585,16 @@ class _CreatePostPageState extends State<CreatePostPage> {
                     ? () => setState(() => _feeling = null)
                     : null,
               ),
+                  ],
+                ),
+              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.orange[200],
-                    disabledForegroundColor: Colors.white,
-                    minimumSize: Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    elevation: 0,
-                  ),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: GradientButton(
+                  label: 'Postar',
+                  loadingLabel: 'Publicando...',
+                  loading: _loading,
                   onPressed: _canPost ? _publish : null,
-                  child: _loading
-                      ? Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            ),
-                            SizedBox(width: 12),
-                            Text(
-                              'Publicando...',
-                              style: GoogleFonts.lato(
-                                  fontSize: 17, fontWeight: FontWeight.bold),
-                            ),
-                          ],
-                        )
-                      : Text(
-                          'Postar',
-                          style: GoogleFonts.lato(
-                              fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
                 ),
               ),
             ],
