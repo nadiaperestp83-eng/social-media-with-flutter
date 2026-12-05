@@ -1,37 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/brand.dart';
 
 InputDecoration authInputDecoration({
   required String hint,
   required IconData icon,
   Widget? suffix,
 }) {
+  OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(40.0)),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
   return InputDecoration(
     prefixIcon: Icon(icon),
+    prefixIconColor: Brand.inkSoft,
     suffixIcon: suffix,
     hintText: hint,
     hintStyle: GoogleFonts.lato(
-        color: Colors.grey[600], fontSize: 15, fontWeight: FontWeight.normal),
+        color: Brand.inkSoft, fontSize: 15, fontWeight: FontWeight.normal),
     filled: true,
-    fillColor: Colors.grey[200],
+    fillColor: Brand.background,
     contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(40.0)),
-      borderSide: BorderSide(color: Colors.transparent),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(40.0)),
-      borderSide: BorderSide(color: Colors.orange),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(40.0)),
-      borderSide: BorderSide(color: Colors.red),
-    ),
-    focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(40.0)),
-      borderSide: BorderSide(color: Colors.red),
-    ),
+    enabledBorder: border(Colors.transparent, 1),
+    focusedBorder: border(Brand.pink, 1.5),
+    errorBorder: border(Colors.red, 1),
+    focusedErrorBorder: border(Colors.red, 1.5),
   );
 }
 
@@ -49,50 +44,107 @@ class AuthLayout extends StatelessWidget {
   final Widget child;
   final bool showBack;
 
+  Widget _glow(double size, Color inner, Color outer) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(colors: [inner, outer]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Brand.background,
+      extendBodyBehindAppBar: true,
       appBar: showBack
           ? AppBar(
-              backgroundColor: Colors.white,
+              backgroundColor: Colors.transparent,
               elevation: 0,
-              iconTheme: IconThemeData(color: Colors.grey[700]),
+              scrolledUnderElevation: 0,
+              iconTheme: IconThemeData(color: Brand.ink),
             )
           : null,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(25.0),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: Stack(
+        children: [
+          // Brilhos pastéis ao fundo (pêssego, azul-lilás, rosa e lilás).
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Stack(
                 children: [
-                  Text(
-                    title,
-                    style: GoogleFonts.lato(
-                        color: Colors.grey[800],
-                        fontSize: 28,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.bold),
+                  Positioned(
+                    top: -120,
+                    left: -100,
+                    child: _glow(340, Color(0xA0FECDAD), Color(0x00FECDAD)),
                   ),
-                  SizedBox(height: 6),
-                  Text(
-                    subtitle,
-                    style: GoogleFonts.lato(
-                        color: Colors.grey[600],
-                        fontSize: 15,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.normal),
+                  Positioned(
+                    top: -60,
+                    right: -150,
+                    child: _glow(360, Color(0x90BAC4E7), Color(0x00BAC4E7)),
                   ),
-                  SizedBox(height: 30),
-                  child,
+                  Positioned(
+                    bottom: -150,
+                    left: -70,
+                    child: _glow(380, Color(0x70F9BFCD), Color(0x00F9BFCD)),
+                  ),
+                  Positioned(
+                    bottom: -110,
+                    right: -130,
+                    child: _glow(320, Color(0x60EADCEB), Color(0x00EADCEB)),
+                  ),
                 ],
               ),
             ),
           ),
-        ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(22, showBack ? 56 : 22, 22, 22),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(child: BrandMark()),
+                      SizedBox(height: 18),
+                      ShaderMask(
+                        shaderCallback: (rect) =>
+                            Brand.gradient.createShader(rect),
+                        child: Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.playfairDisplay(
+                              color: Colors.white,
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.lato(
+                            color: Brand.inkSoft,
+                            fontSize: 15,
+                            letterSpacing: 0.5,
+                            fontWeight: FontWeight.normal),
+                      ),
+                      SizedBox(height: 26),
+                      Container(
+                        padding: const EdgeInsets.all(22),
+                        decoration: Brand.card(radius: 28),
+                        child: child,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -112,31 +164,10 @@ class AuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: Colors.orange[300],
-        disabledForegroundColor: Colors.white,
-        minimumSize: Size.fromHeight(50),
-        shape: StadiumBorder(),
-        elevation: 2,
-      ),
-      onPressed: loading ? null : onPressed,
-      child: loading
-          ? SizedBox(
-              height: 22,
-              width: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
-          : Text(
-              label,
-              style: GoogleFonts.lato(
-                  fontSize: 16, letterSpacing: 1, fontWeight: FontWeight.bold),
-            ),
+    return GradientButton(
+      label: label,
+      onPressed: onPressed,
+      loading: loading,
     );
   }
 }
@@ -154,13 +185,13 @@ class AuthMessage extends StatelessWidget {
       padding: const EdgeInsets.all(12.0),
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: isError ? Colors.red[50] : Colors.green[50],
-        borderRadius: BorderRadius.circular(12),
+        color: isError ? Color(0xFFFDEAEF) : Brand.lilac,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
         message,
         style: GoogleFonts.lato(
-            color: isError ? Colors.red[800] : Colors.green[800],
+            color: isError ? Color(0xFFB3123F) : Brand.ink,
             fontSize: 14,
             fontWeight: FontWeight.normal),
       ),
