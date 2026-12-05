@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -33,6 +34,22 @@ class PostExtras {
   final Map<String, Map<String, dynamic>> shared;
 
   PostStats statsFor(String postId) => stats[postId]?.copy() ?? PostStats();
+
+  Map<String, dynamic> toJson() => {
+        'tagged': taggedNames,
+        'stats': stats.map((k, v) => MapEntry(k, v.toMap())),
+        'shared': shared,
+      };
+
+  factory PostExtras.fromJson(Map<String, dynamic> json) {
+    final tagged = (json['tagged'] as Map? ?? {})
+        .map((k, v) => MapEntry(k.toString(), v.toString()));
+    final stats = (json['stats'] as Map? ?? {}).map((k, v) => MapEntry(
+        k.toString(), PostStats.fromMap(Map<String, dynamic>.from(v as Map))));
+    final shared = (json['shared'] as Map? ?? {}).map(
+        (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)));
+    return PostExtras(taggedNames: tagged, stats: stats, shared: shared);
+  }
 
   Map<String, dynamic>? sharedFor(Map<String, dynamic> post) {
     final id = post['shared_post_id'];
@@ -109,27 +126,22 @@ Future<PostExtras> fetchPostExtras(List<Map<String, dynamic>> posts) async {
 // ---------------------------------------------------------------------------
 
 Widget networkImage(String url, {BoxFit fit = BoxFit.cover, double? width}) {
-  return Image.network(
-    url,
+  return CachedNetworkImage(
+    imageUrl: url,
     width: width,
     fit: fit,
-    loadingBuilder: (context, child, progress) {
-      if (progress == null) return child;
-      return Container(
-        width: width,
-        height: 200,
-        color: Colors.grey[200],
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      );
-    },
-    errorBuilder: (context, error, stack) {
-      return Container(
-        width: width,
-        height: 200,
-        color: Colors.grey[200],
-        child: Icon(Icons.broken_image, color: Colors.grey[500]),
-      );
-    },
+    placeholder: (context, _) => Container(
+      width: width,
+      height: 200,
+      color: Colors.grey[200],
+      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+    ),
+    errorWidget: (context, _, __) => Container(
+      width: width,
+      height: 200,
+      color: Colors.grey[200],
+      child: Icon(Icons.broken_image, color: Colors.grey[500]),
+    ),
   );
 }
 
@@ -409,7 +421,7 @@ class _PostCardState extends State<PostCard> {
                   radius: 18,
                   backgroundColor: Brand.lilac,
                   backgroundImage:
-                      avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+                      avatarUrl.isNotEmpty ? CachedNetworkImageProvider(avatarUrl) : null,
                   child: avatarUrl.isEmpty
                       ? Text(
                           name[0].toUpperCase(),
@@ -671,7 +683,7 @@ class _PostCardState extends State<PostCard> {
                     radius: 29,
                     backgroundColor: Brand.lilac,
                     backgroundImage:
-                        avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+                        avatarUrl.isNotEmpty ? CachedNetworkImageProvider(avatarUrl) : null,
                     child: avatarUrl.isEmpty
                         ? Text(
                             initial,
