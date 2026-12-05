@@ -1,6 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/app_cache.dart';
 import 'package:walkthrough1/brand.dart';
 
 /// Folha de comentários (comentar, responder, curtir e apagar), estilo Facebook.
@@ -105,7 +107,40 @@ class _CommentsSheetState extends State<_CommentsSheet> {
   @override
   void initState() {
     super.initState();
+    _restoreFromCache();
     _load();
+  }
+
+  String get _cacheKey => 'comments:${widget.postId}';
+
+  /// Mostra na hora o que já foi carregado antes (sem spinner).
+  void _restoreFromCache() {
+    final cached = AppCache.read(_cacheKey);
+    if (cached is! Map) return;
+    try {
+      _applyData(
+        (cached['c'] as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList(),
+        (cached['l'] as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList(),
+      );
+      _loading = false;
+    } catch (_) {}
+  }
+
+  void _applyData(
+    List<Map<String, dynamic>> data,
+    List<Map<String, dynamic>> likeRows,
+  ) {
+    _comments = data.map((m) => _Comment.fromMap(m)).toList();
+    final likes = <String, Set<String>>{};
+    for (final r in likeRows) {
+      final cid = (r['comment_id'] ?? '').toString();
+      likes.putIfAbsent(cid, () => <String>{}).add((r['user_id'] ?? '').toString());
+    }
+    _likes = likes;
   }
 
   @override
@@ -127,33 +162,32 @@ class _CommentsSheetState extends State<_CommentsSheet> {
           .order('created_at', ascending: true)
           .limit(500);
 
-      final comments = data.map((m) => _Comment.fromMap(m)).toList();
+      final comments = List<Map<String, dynamic>>.from(data);
 
-      final likes = <String, Set<String>>{};
+      var likeRows = <Map<String, dynamic>>[];
       if (comments.isNotEmpty) {
         final rows = await client
             .from('comment_likes')
             .select('comment_id, user_id')
-            .inFilter('comment_id', comments.map((c) => c.id).toList());
-        for (final r in rows) {
-          final cid = (r['comment_id'] ?? '').toString();
-          likes.putIfAbsent(cid, () => <String>{}).add((r['user_id'] ?? '').toString());
-        }
+            .inFilter(
+                'comment_id', comments.map((c) => (c['id'] ?? '').toString()).toList());
+        likeRows = List<Map<String, dynamic>>.from(rows);
       }
 
       if (!mounted) return;
       setState(() {
-        _comments = comments;
-        _likes = likes;
+        _applyData(comments, likeRows);
         _loading = false;
         _error = false;
       });
       widget.onCountChanged(comments.length);
+      AppCache.write(_cacheKey, {'c': comments, 'l': likeRows});
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = true;
+        // Com cache na tela, não mostra erro: só mantém o que já há.
+        _error = _comments.isEmpty;
       });
     }
   }
@@ -287,7 +321,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     return CircleAvatar(
       radius: radius,
       backgroundColor: Brand.lilac,
-      backgroundImage: c.avatarUrl.isNotEmpty ? NetworkImage(c.avatarUrl) : null,
+      backgroundImage: c.avatarUrl.isNotEmpty ? CachedNetworkImageProvider(c.avatarUrl) : null,
       child: c.avatarUrl.isEmpty
           ? Text(
               c.name[0].toUpperCase(),
