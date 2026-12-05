@@ -31,20 +31,20 @@ class MainPage extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(left: 25.0),
-                        child: Image.asset(
-                          'images/logo.png',
-                          height: 30,
-                        ),
+                        child: BrandMark(size: 32),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(top: 6, left: 15.0),
-                        child: Text(
-                          'Socio Network',
-                          style: GoogleFonts.lato(
-                              color: Colors.grey[700],
-                              fontSize: 16,
-                              letterSpacing: 1,
-                              fontWeight: FontWeight.bold),
+                        padding: const EdgeInsets.only(left: 12.0),
+                        child: ShaderMask(
+                          shaderCallback: (rect) =>
+                              Brand.gradient.createShader(rect),
+                          child: Text(
+                            'Hello',
+                            style: GoogleFonts.playfairDisplay(
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ),
                     ],
@@ -71,7 +71,7 @@ class MainPage extends StatelessWidget {
               //   'images/first.png',
               //   height: 300,
               // ),
-              Container(color: Colors.white, height: 120, child: Status()),
+              SizedBox(height: 120, child: Status()),
               SizedBox(
                 height: 5,
               ),
