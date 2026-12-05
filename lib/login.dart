@@ -53,7 +53,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return AuthLayout(
-      title: 'Socio Network',
+      title: 'Hello',
       subtitle: 'Entre com seu e-mail e senha.',
       child: Form(
         key: _formKey,
