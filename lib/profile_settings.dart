@@ -117,6 +117,7 @@ Future<void> _deleteAccount(BuildContext context) async {
     final uid = client.auth.currentUser!.id;
     await _removeFolder(client, 'post-media', uid);
     await _removeFolder(client, 'avatars', uid);
+    await _removeFolder(client, 'status-media', uid);
     await client.rpc('delete_my_account');
   } catch (_) {
     navigator.pop(); // fecha o "Excluindo conta..."
