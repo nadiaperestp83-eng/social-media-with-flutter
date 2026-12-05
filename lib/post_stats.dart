@@ -45,6 +45,13 @@ class PostStats {
         myReaction: myReaction,
       );
 
+  Map<String, dynamic> toMap() => {
+        'reactions': reactions,
+        'comment_count': commentCount,
+        'share_count': shareCount,
+        'my_reaction': myReaction,
+      };
+
   factory PostStats.fromMap(Map<String, dynamic> map) {
     final raw = map['reactions'];
     final reactions = <String, int>{};
