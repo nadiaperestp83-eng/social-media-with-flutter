@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/brand.dart';
 
 /// Compartilhar um post no próprio perfil, estilo Facebook:
 /// "Compartilhar agora" ou "Compartilhar com comentário".
@@ -119,7 +120,7 @@ class _ShareSheetState extends State<_ShareSheet> {
               ),
             if (!_withComment) ...[
               ListTile(
-                leading: Icon(Icons.shortcut, color: Colors.orange, size: 28),
+                leading: Icon(Icons.shortcut, color: Brand.pink, size: 28),
                 title: Text(
                   'Compartilhar agora',
                   style: GoogleFonts.lato(
@@ -141,7 +142,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 onTap: _sending ? null : () => _share(''),
               ),
               ListTile(
-                leading: Icon(Icons.edit_note, color: Colors.orange, size: 30),
+                leading: Icon(Icons.edit_note, color: Brand.pink, size: 30),
                 title: Text(
                   'Compartilhar com comentário…',
                   style: GoogleFonts.lato(
@@ -172,7 +173,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       decoration: InputDecoration(
                         hintText: 'Diga algo sobre isso...',
                         filled: true,
-                        fillColor: Color(0xFFF0F2F5),
+                        fillColor: Brand.background,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -180,33 +181,10 @@ class _ShareSheetState extends State<_ShareSheet> {
                       ),
                     ),
                     SizedBox(height: 8),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.orange[200],
-                        disabledForegroundColor: Colors.white,
-                        minimumSize: Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        elevation: 0,
-                      ),
+                    GradientButton(
+                      label: 'Compartilhar',
+                      loading: _sending,
                       onPressed: _sending ? null : () => _share(_controller.text),
-                      child: _sending
-                          ? SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(
-                              'Compartilhar',
-                              style: GoogleFonts.lato(
-                                  fontSize: 17, fontWeight: FontWeight.bold),
-                            ),
                     ),
                   ],
                 ),
