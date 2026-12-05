@@ -1,7 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/auth_widgets.dart';
+import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/post_card.dart';
 import 'package:walkthrough1/profile_data.dart';
 
@@ -168,14 +170,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
       labelText: label,
       prefixIcon: icon != null ? Icon(icon) : null,
       filled: true,
-      fillColor: Colors.grey[100],
+      fillColor: Brand.background,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.orange),
+        borderSide: BorderSide(color: Brand.pink),
       ),
     );
   }
@@ -199,7 +201,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: Text(
         'Alterar',
         style: GoogleFonts.lato(
-            color: Colors.orange, fontSize: 16, fontWeight: FontWeight.bold),
+            color: Brand.pink, fontSize: 16, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -209,18 +211,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
     if (_newAvatar != null) {
       image = MemoryImage(_newAvatar!.bytes);
     } else if (p.avatarUrl != null) {
-      image = NetworkImage(p.avatarUrl!);
+      image = CachedNetworkImageProvider(p.avatarUrl!);
     }
 
     return CircleAvatar(
       radius: 48,
-      backgroundColor: Colors.orange[100],
+      backgroundColor: Brand.lilac,
       backgroundImage: image,
       child: image == null
           ? Text(
               p.name[0].toUpperCase(),
               style: GoogleFonts.lato(
-                  color: Colors.orange[800],
+                  color: Brand.link,
                   fontSize: 36,
                   fontWeight: FontWeight.bold),
             )
@@ -244,7 +246,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         height: 150,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stack) =>
-            Container(height: 150, color: Colors.orange[50]),
+            Container(height: 150, color: Brand.lilac),
       );
     }
 
@@ -253,7 +255,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: Container(
         height: 150,
         width: double.infinity,
-        color: Colors.orange[50],
+        color: Brand.lilac,
         child: image,
       ),
     );
@@ -264,9 +266,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final p = widget.profile;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Brand.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Brand.background,
         elevation: 0,
         iconTheme: IconThemeData(color: Colors.grey[800]),
         title: Text(
@@ -283,7 +285,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             child: Text(
               'Salvar',
               style: GoogleFonts.lato(
-                  color: _saving ? Colors.grey[400] : Colors.orange,
+                  color: _saving ? Colors.grey[400] : Brand.pink,
                   fontSize: 18,
                   fontWeight: FontWeight.bold),
             ),
@@ -328,7 +330,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: Brand.background,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -385,7 +387,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey[100],
+                  color: Brand.background,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -430,7 +432,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 return ChoiceChip(
                   label: Text(g),
                   selected: selected,
-                  selectedColor: Colors.orange[200],
+                  selectedColor: Brand.blush,
                   onSelected: _saving
                       ? null
                       : (value) => setState(() => _gender = value ? g : null),
@@ -438,33 +440,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
               }).toList(),
             ),
             SizedBox(height: 28),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: Colors.orange[200],
-                disabledForegroundColor: Colors.white,
-                minimumSize: Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                elevation: 0,
-              ),
+            GradientButton(
+              label: 'Salvar alterações',
+              loading: _saving,
               onPressed: _saving ? null : _save,
-              child: _saving
-                  ? SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      'Salvar alterações',
-                      style: GoogleFonts.lato(
-                          fontSize: 17, fontWeight: FontWeight.bold),
-                    ),
             ),
           ],
         ),
