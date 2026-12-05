@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/post_comments.dart';
 import 'package:walkthrough1/post_pickers.dart';
 import 'package:walkthrough1/post_share.dart';
@@ -363,7 +364,7 @@ class _PostCardState extends State<PostCard> {
   /// Caixa do post original dentro de um compartilhamento.
   Widget _buildShared(BuildContext context, Map<String, dynamic>? original) {
     final box = BoxDecoration(
-      border: Border.all(color: Colors.grey.shade300),
+      border: Border.all(color: Brand.lilac, width: 1.5),
       borderRadius: BorderRadius.circular(12),
     );
 
@@ -406,14 +407,14 @@ class _PostCardState extends State<PostCard> {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: Colors.orange[100],
+                  backgroundColor: Brand.lilac,
                   backgroundImage:
                       avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
                   child: avatarUrl.isEmpty
                       ? Text(
                           name[0].toUpperCase(),
                           style: GoogleFonts.lato(
-                              color: Colors.orange[800],
+                              color: Brand.link,
                               fontWeight: FontWeight.bold),
                         )
                       : null,
@@ -491,7 +492,7 @@ class _PostCardState extends State<PostCard> {
     VoidCallback? onLongPress,
   }) {
     return Material(
-      color: Colors.grey[100],
+      color: Brand.background,
       shape: StadiumBorder(),
       child: InkWell(
         customBorder: StadiumBorder(),
@@ -530,10 +531,10 @@ class _PostCardState extends State<PostCard> {
     if (mine == null) {
       icon = Icon(Icons.thumb_up_alt_outlined, size: 22, color: color);
     } else if (mine == 'like') {
-      color = Colors.orange.shade800;
+      color = Brand.link;
       icon = Icon(Icons.thumb_up, size: 22, color: color);
     } else {
-      color = Colors.orange.shade800;
+      color = Brand.link;
       icon = Text(reactionEmoji(mine), style: TextStyle(fontSize: 20));
     }
 
@@ -647,7 +648,12 @@ class _PostCardState extends State<PostCard> {
       );
     }
 
-    return Column(
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      padding: const EdgeInsets.only(top: 4, bottom: 16),
+      clipBehavior: Clip.antiAlias,
+      decoration: Brand.card(radius: 26),
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         InkWell(
@@ -663,14 +669,14 @@ class _PostCardState extends State<PostCard> {
                   shape: CircleBorder(),
                   child: CircleAvatar(
                     radius: 29,
-                    backgroundColor: Colors.orange[100],
+                    backgroundColor: Brand.lilac,
                     backgroundImage:
                         avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
                     child: avatarUrl.isEmpty
                         ? Text(
                             initial,
                             style: GoogleFonts.lato(
-                                color: Colors.orange[800],
+                                color: Brand.link,
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold),
                           )
@@ -722,17 +728,8 @@ class _PostCardState extends State<PostCard> {
           _buildMedia(context, urls),
         _summaryRow(),
         _actionsRow(),
-        SizedBox(
-          height: 16,
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 18.0, right: 18),
-          child: Divider(),
-        ),
-        SizedBox(
-          height: 10,
-        ),
       ],
+      ),
     );
   }
 }
