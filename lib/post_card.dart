@@ -7,6 +7,7 @@ import 'package:walkthrough1/post_comments.dart';
 import 'package:walkthrough1/post_pickers.dart';
 import 'package:walkthrough1/post_share.dart';
 import 'package:walkthrough1/post_stats.dart';
+import 'package:walkthrough1/skeleton.dart';
 
 /// Avise feed e perfil para recarregar: postsRefresh.value++
 final ValueNotifier<int> postsRefresh = ValueNotifier<int>(0);
@@ -130,11 +131,8 @@ Widget networkImage(String url, {BoxFit fit = BoxFit.cover, double? width}) {
     imageUrl: url,
     width: width,
     fit: fit,
-    placeholder: (context, _) => Container(
-      width: width,
-      height: 200,
-      color: Colors.grey[200],
-      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+    placeholder: (context, _) => Shimmer(
+      child: Container(width: width, height: 200, color: Colors.white),
     ),
     errorWidget: (context, _, __) => Container(
       width: width,
@@ -328,24 +326,27 @@ class _PostCardState extends State<PostCard> {
     return raw is List ? raw.map((e) => e.toString()).toList() : <String>[];
   }
 
+  /// Fotos com proporção definida: 1 foto = 4:5; várias = grade quadrada.
   Widget _buildMedia(
     BuildContext context,
     List<String> urls, {
-    double horizontal = 20,
+    double horizontal = 16,
     double top = 12,
   }) {
     if (urls.isEmpty) return SizedBox.shrink();
 
+    final padding = EdgeInsets.fromLTRB(horizontal, top, horizontal, 0);
+
     if (urls.length == 1) {
       return Padding(
-        padding: EdgeInsets.only(left: horizontal, right: horizontal, top: top),
+        padding: padding,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: GestureDetector(
-            onTap: () => openImageViewer(context, urls[0]),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: 360),
-              child: networkImage(urls[0], width: double.infinity),
+          borderRadius: BorderRadius.circular(14),
+          child: AspectRatio(
+            aspectRatio: 4 / 5,
+            child: GestureDetector(
+              onTap: () => openImageViewer(context, urls[0]),
+              child: networkImage(urls[0]),
             ),
           ),
         ),
@@ -353,15 +354,15 @@ class _PostCardState extends State<PostCard> {
     }
 
     return Padding(
-      padding: EdgeInsets.only(left: horizontal, right: horizontal, top: top),
+      padding: padding,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: GridView.count(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(),
           crossAxisCount: 2,
-          mainAxisSpacing: 4,
-          crossAxisSpacing: 4,
+          mainAxisSpacing: 3,
+          crossAxisSpacing: 3,
           children: urls
               .map((u) => GestureDetector(
                     onTap: () => openImageViewer(context, u),
@@ -376,18 +377,18 @@ class _PostCardState extends State<PostCard> {
   /// Caixa do post original dentro de um compartilhamento.
   Widget _buildShared(BuildContext context, Map<String, dynamic>? original) {
     final box = BoxDecoration(
-      border: Border.all(color: Brand.lilac, width: 1.5),
-      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Brand.border),
+      borderRadius: BorderRadius.circular(14),
     );
 
     if (original == null) {
       return Container(
-        margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+        margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         padding: const EdgeInsets.all(16),
         decoration: box,
         child: Text(
           'Este conteúdo não está mais disponível.',
-          style: GoogleFonts.lato(color: Colors.grey[600], fontSize: 14),
+          style: GoogleFonts.inter(color: Brand.inkSoft, fontSize: 14),
         ),
       );
     }
@@ -407,7 +408,7 @@ class _PostCardState extends State<PostCard> {
     final content = (original['content'] ?? '').toString();
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       decoration: box,
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -418,15 +419,16 @@ class _PostCardState extends State<PostCard> {
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 18,
+                  radius: 16,
                   backgroundColor: Brand.lilac,
                   backgroundImage:
                       avatarUrl.isNotEmpty ? CachedNetworkImageProvider(avatarUrl) : null,
                   child: avatarUrl.isEmpty
                       ? Text(
                           name[0].toUpperCase(),
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Brand.link,
+                              fontSize: 13,
                               fontWeight: FontWeight.bold),
                         )
                       : null,
@@ -438,15 +440,15 @@ class _PostCardState extends State<PostCard> {
                     children: [
                       Text(
                         name,
-                        style: GoogleFonts.lato(
-                            color: Colors.grey[800],
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold),
+                        style: GoogleFonts.inter(
+                            color: Brand.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700),
                       ),
                       Text(
                         _formatDate(original['created_at']),
-                        style: GoogleFonts.lato(
-                            color: Colors.grey[500], fontSize: 12),
+                        style: GoogleFonts.inter(
+                            color: Brand.inkSoft, fontSize: 12),
                       ),
                     ],
                   ),
@@ -459,8 +461,8 @@ class _PostCardState extends State<PostCard> {
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
               child: Text(
                 content,
-                style: GoogleFonts.lato(
-                    color: Colors.grey[700], fontSize: 15, letterSpacing: 0.5),
+                style: GoogleFonts.inter(
+                    color: Brand.ink, fontSize: 15, height: 1.4),
               ),
             ),
           _buildMedia(context, _mediaOf(original), horizontal: 0, top: 10),
@@ -470,128 +472,75 @@ class _PostCardState extends State<PostCard> {
     );
   }
 
-  Widget _summaryRow() {
-    final total = _stats.totalReactions;
-    if (total == 0) return SizedBox.shrink();
-
-    final sorted = _stats.reactions.entries.where((e) => e.value > 0).toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final top = sorted.take(3).map((e) => e.key).toList();
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-      child: Row(
-        children: [
-          ...top.map(
-            (k) => Padding(
-              padding: const EdgeInsets.only(right: 2),
-              child: Text(reactionEmoji(k), style: TextStyle(fontSize: 18)),
-            ),
-          ),
-          SizedBox(width: 6),
-          Text(
-            '$total',
-            style: GoogleFonts.lato(color: Colors.grey[700], fontSize: 15),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _pill({
-    required Widget child,
+  /// Ação enxuta: ícone fino + número pequeno (sem fundo).
+  Widget _action({
+    required Widget icon,
+    required int count,
     required VoidCallback onTap,
     VoidCallback? onLongPress,
+    Color? countColor,
   }) {
-    return Material(
-      color: Brand.background,
-      shape: StadiumBorder(),
-      child: InkWell(
-        customBorder: StadiumBorder(),
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Center(child: child),
+    return InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            icon,
+            if (count > 0) ...[
+              SizedBox(width: 6),
+              Text(
+                '$count',
+                style: GoogleFonts.inter(
+                    color: countColor ?? Brand.inkSoft,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500),
+              ),
+            ],
+          ],
         ),
       ),
     );
   }
 
-  Widget _iconCount(IconData icon, int count) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 22, color: Colors.grey[800]),
-        if (count > 0) ...[
-          SizedBox(width: 6),
-          Text(
-            '$count',
-            style: GoogleFonts.lato(color: Colors.grey[800], fontSize: 16),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _likeContent() {
+  Widget _likeIcon() {
     final mine = _stats.myReaction;
-    final total = _stats.totalReactions;
-
-    Widget icon;
-    Color color = Colors.grey[800]!;
     if (mine == null) {
-      icon = Icon(Icons.thumb_up_alt_outlined, size: 22, color: color);
-    } else if (mine == 'like') {
-      color = Brand.link;
-      icon = Icon(Icons.thumb_up, size: 22, color: color);
-    } else {
-      color = Brand.link;
-      icon = Text(reactionEmoji(mine), style: TextStyle(fontSize: 20));
+      return Icon(Icons.thumb_up_alt_outlined, size: 22, color: Brand.inkSoft);
     }
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        icon,
-        if (total > 0) ...[
-          SizedBox(width: 6),
-          Text(
-            '$total',
-            style: GoogleFonts.lato(color: color, fontSize: 16),
-          ),
-        ],
-      ],
-    );
+    if (mine == 'like') {
+      return Icon(Icons.thumb_up, size: 22, color: Brand.pink);
+    }
+    return Text(reactionEmoji(mine), style: TextStyle(fontSize: 20));
   }
 
   Widget _actionsRow() {
+    final reacted = _stats.myReaction != null;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+      padding: const EdgeInsets.fromLTRB(4, 8, 16, 0),
       child: Row(
         children: [
-          Expanded(
-            child: Builder(
-              builder: (btnContext) => _pill(
-                onTap: _toggleLike,
-                onLongPress: () => _longPressLike(btnContext),
-                child: _likeContent(),
-              ),
+          Builder(
+            builder: (btnContext) => _action(
+              icon: _likeIcon(),
+              count: _stats.totalReactions,
+              countColor: reacted ? Brand.pink : null,
+              onTap: _toggleLike,
+              onLongPress: () => _longPressLike(btnContext),
             ),
           ),
-          SizedBox(width: 8),
-          Expanded(
-            child: _pill(
-              onTap: _openComments,
-              child: _iconCount(Icons.chat_bubble_outline, _stats.commentCount),
-            ),
+          _action(
+            icon: Icon(Icons.chat_bubble_outline, size: 21, color: Brand.inkSoft),
+            count: _stats.commentCount,
+            onTap: _openComments,
           ),
-          SizedBox(width: 8),
-          Expanded(
-            child: _pill(
-              onTap: _openShare,
-              child: _iconCount(Icons.shortcut, _stats.shareCount),
-            ),
+          _action(
+            icon: Icon(Icons.shortcut, size: 23, color: Brand.inkSoft),
+            count: _stats.shareCount,
+            onTap: _openShare,
           ),
         ],
       ),
@@ -634,16 +583,11 @@ class _PostCardState extends State<PostCard> {
     final feeling = (post['feeling'] ?? '').toString();
     final location = (post['location'] ?? '').toString();
 
-    final nameStyle = GoogleFonts.lato(
-        color: Colors.grey[700],
-        fontSize: 16,
-        letterSpacing: 1,
-        fontWeight: FontWeight.bold);
-    final textStyle = GoogleFonts.lato(
-        color: Colors.grey[700],
-        fontSize: 14,
-        letterSpacing: 0.5,
-        fontWeight: FontWeight.normal);
+    // Nome em destaque (negrito, escuro); resto menor e em cinza.
+    final nameStyle = GoogleFonts.inter(
+        color: Brand.ink, fontSize: 16, fontWeight: FontWeight.w700);
+    final textStyle = GoogleFonts.inter(
+        color: Brand.inkSoft, fontSize: 14, fontWeight: FontWeight.w400);
 
     final headerSpans = buildPostHeaderSpans(
       name: name,
@@ -661,86 +605,75 @@ class _PostCardState extends State<PostCard> {
     }
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-      padding: const EdgeInsets.only(top: 4, bottom: 16),
-      clipBehavior: Clip.antiAlias,
-      decoration: Brand.card(radius: 26),
+      padding: const EdgeInsets.only(top: 14, bottom: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Brand.divider, width: 1)),
+      ),
       child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        InkWell(
-          onTap: widget.onTapAuthor,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 18.0, top: 10),
-                child: Material(
-                  elevation: 10,
-                  color: Colors.white,
-                  shape: CircleBorder(),
-                  child: CircleAvatar(
-                    radius: 29,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: widget.onTapAuthor,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 22,
                     backgroundColor: Brand.lilac,
                     backgroundImage:
                         avatarUrl.isNotEmpty ? CachedNetworkImageProvider(avatarUrl) : null,
                     child: avatarUrl.isEmpty
                         ? Text(
                             initial,
-                            style: GoogleFonts.lato(
+                            style: GoogleFonts.inter(
                                 color: Brand.link,
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700),
                           )
                         : null,
                   ),
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: 15.0, top: 13, right: 13),
-                      child: Text.rich(TextSpan(children: headerSpans)),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text.rich(TextSpan(children: headerSpans)),
+                        SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: GoogleFonts.inter(
+                              color: Brand.inkSoft,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400),
+                        ),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 15.0, top: 3),
-                      child: Text(
-                        subtitle,
-                        style: GoogleFonts.lato(
-                            color: Colors.grey[500],
-                            fontSize: 12,
-                            letterSpacing: 1,
-                            fontWeight: FontWeight.normal),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        if (content.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(left: 20.0, top: 16, right: 13),
-            child: Text(
-              content,
-              style: GoogleFonts.lato(
-                  color: Colors.grey[700],
-                  fontSize: 15,
-                  letterSpacing: 1,
-                  fontWeight: FontWeight.normal),
             ),
           ),
-        if (isRepost)
-          _buildShared(context, widget.extras.sharedFor(post))
-        else
-          _buildMedia(context, urls),
-        _summaryRow(),
-        _actionsRow(),
-      ],
+          if (content.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Text(
+                content,
+                style: GoogleFonts.inter(
+                    color: Brand.ink,
+                    fontSize: 16,
+                    height: 1.45,
+                    fontWeight: FontWeight.w400),
+              ),
+            ),
+          if (isRepost)
+            _buildShared(context, widget.extras.sharedFor(post))
+          else
+            _buildMedia(context, urls),
+          _actionsRow(),
+        ],
       ),
     );
   }
