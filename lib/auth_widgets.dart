@@ -18,10 +18,10 @@ InputDecoration authInputDecoration({
     prefixIconColor: Brand.inkSoft,
     suffixIcon: suffix,
     hintText: hint,
-    hintStyle: GoogleFonts.lato(
+    hintStyle: GoogleFonts.inter(
         color: Brand.inkSoft, fontSize: 15, fontWeight: FontWeight.normal),
     filled: true,
-    fillColor: Brand.background,
+    fillColor: Brand.surface,
     contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 20),
     enabledBorder: border(Colors.transparent, 1),
     focusedBorder: border(Brand.pink, 1.5),
@@ -116,7 +116,7 @@ class AuthLayout extends StatelessWidget {
                         child: Text(
                           title,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.playfairDisplay(
+                          style: GoogleFonts.inter(
                               color: Colors.white,
                               fontSize: 32,
                               fontWeight: FontWeight.bold),
@@ -126,10 +126,10 @@ class AuthLayout extends StatelessWidget {
                       Text(
                         subtitle,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Brand.inkSoft,
                             fontSize: 15,
-                            letterSpacing: 0.5,
+                            letterSpacing: 0,
                             fontWeight: FontWeight.normal),
                       ),
                       SizedBox(height: 26),
@@ -190,7 +190,7 @@ class AuthMessage extends StatelessWidget {
       ),
       child: Text(
         message,
-        style: GoogleFonts.lato(
+        style: GoogleFonts.inter(
             color: isError ? Color(0xFFB3123F) : Brand.ink,
             fontSize: 14,
             fontWeight: FontWeight.normal),
