@@ -108,10 +108,10 @@ Widget _sheetHeader({
         Expanded(
           child: Text(
             title,
-            style: GoogleFonts.lato(
+            style: GoogleFonts.inter(
                 color: Colors.grey[800],
                 fontSize: 18,
-                letterSpacing: 1,
+                letterSpacing: 0,
                 fontWeight: FontWeight.bold),
           ),
         ),
@@ -120,7 +120,7 @@ Widget _sheetHeader({
             onPressed: onAction,
             child: Text(
               actionLabel,
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Brand.pink,
                   fontSize: 16,
                   fontWeight: FontWeight.bold),
@@ -287,7 +287,7 @@ class _TagPeopleSheetState extends State<_TagPeopleSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
                 child: Text(
                   _message!,
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.grey[600], fontSize: 13),
                 ),
               ),
@@ -304,21 +304,21 @@ class _TagPeopleSheetState extends State<_TagPeopleSheet> {
                       backgroundColor: Brand.lilac,
                       child: Text(
                         initial,
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Brand.link,
                             fontWeight: FontWeight.bold),
                       ),
                     ),
                     title: Text(
                       u.label,
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[800],
                           fontWeight: FontWeight.bold),
                     ),
                     subtitle: u.username.isNotEmpty
                         ? Text(
                             '@${u.username}',
-                            style: GoogleFonts.lato(color: Colors.grey[600]),
+                            style: GoogleFonts.inter(color: Colors.grey[600]),
                           )
                         : null,
                     trailing: Icon(
@@ -457,7 +457,7 @@ class _LocationSheetState extends State<_LocationSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
                 child: Text(
                   _message!,
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.grey[600], fontSize: 13),
                 ),
               ),
@@ -471,7 +471,7 @@ class _LocationSheetState extends State<_LocationSheet> {
                           color: Brand.pink),
                       title: Text(
                         'Usar “$typed”',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[800],
                             fontWeight: FontWeight.bold),
                       ),
@@ -484,7 +484,7 @@ class _LocationSheetState extends State<_LocationSheet> {
                       leading: Icon(Icons.location_on, color: Colors.red),
                       title: Text(
                         place,
-                        style: GoogleFonts.lato(color: Colors.grey[800]),
+                        style: GoogleFonts.inter(color: Colors.grey[800]),
                       ),
                       onTap: () => Navigator.of(context).pop(place),
                     ),
@@ -549,7 +549,7 @@ class _FeelingSheet extends StatelessWidget {
           leading: Text(emoji, style: TextStyle(fontSize: 26)),
           title: Text(
             label,
-            style: GoogleFonts.lato(color: Colors.grey[800], fontSize: 16),
+            style: GoogleFonts.inter(color: Colors.grey[800], fontSize: 16),
           ),
           onTap: () => Navigator.of(context).pop(
             feeling ? 'sentindo-se $emoji $label' : '$emoji $label',
