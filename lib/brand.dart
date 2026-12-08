@@ -5,26 +5,30 @@ import 'package:google_fonts/google_fonts.dart';
 class Brand {
   const Brand._();
 
-  // Rosa
+  // Cor primária: magenta + gradiente roxo → rosa (logo, botão +, anéis, ativos)
   static const Color pink = Color(0xFFE9439D);
   static const Color pinkVivid = Color(0xFFFE5EA8);
   static const Color pinkSoft = Color(0xFFF372B8);
-  static const Color link = Color(0xFFB02A74); // rosa escuro para textos
+  static const Color link = pink; // textos de destaque usam a mesma cor primária
 
-  // Roxo
   static const Color purple = Color(0xFF6F3ED6);
   static const Color orchid = Color(0xFFB44DC0);
 
-  // Pastéis
+  // Pastéis (usados só em avatares sem foto e brilhos do login)
   static const Color peach = Color(0xFFFECDAD);
   static const Color blush = Color(0xFFF9BFCD);
   static const Color lilac = Color(0xFFEADCEB);
   static const Color periwinkle = Color(0xFFBAC4E7);
 
-  // Superfícies e texto
-  static const Color background = Color(0xFFF2F3F8);
-  static const Color ink = Color(0xFF433847);
-  static const Color inkSoft = Color(0xFF7A6E80);
+  // Superfícies: fundo branco puro, divisórias finas
+  static const Color background = Colors.white;
+  static const Color surface = Color(0xFFF3F4F6); // campos, pílulas, balões
+  static const Color divider = Color(0xFFF3F4F6); // linha fina entre posts
+  static const Color border = Color(0xFFE5E7EB); // borda sutil de cartões
+
+  // Texto
+  static const Color ink = Color(0xFF111827); // texto principal / nomes
+  static const Color inkSoft = Color(0xFF6B7280); // texto secundário
 
   /// Gradiente do botão: roxo → orquídea → rosa.
   static const LinearGradient gradient = LinearGradient(
@@ -33,20 +37,11 @@ class Brand {
     colors: [purple, orchid, pinkSoft],
   );
 
-  /// Sombra suave dos cartões.
-  static const List<BoxShadow> cardShadow = [
-    BoxShadow(
-      color: Color(0x146F3ED6),
-      blurRadius: 24,
-      offset: Offset(0, 8),
-    ),
-  ];
-
-  /// Cartão branco bem arredondado.
-  static BoxDecoration card({double radius = 24}) => BoxDecoration(
+  /// Cartão branco com borda sutil (sem sombra).
+  static BoxDecoration card({double radius = 20}) => BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: cardShadow,
+        border: Border.all(color: border),
       );
 }
 
@@ -111,7 +106,7 @@ class GradientButton extends StatelessWidget {
                           SizedBox(width: 12),
                           Text(
                             loadingLabel!,
-                            style: GoogleFonts.lato(
+                            style: GoogleFonts.inter(
                                 color: Colors.white,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold),
@@ -121,10 +116,10 @@ class GradientButton extends StatelessWidget {
                     )
                   : Text(
                       label,
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.white,
                           fontSize: 17,
-                          letterSpacing: 0.5,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.bold),
                     ),
             ),
