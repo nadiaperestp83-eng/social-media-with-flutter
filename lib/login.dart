@@ -98,7 +98,7 @@ class _LoginPageState extends State<LoginPage> {
                 },
                 child: Text(
                   'Esqueci minha senha',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Brand.link,
                       fontSize: 14,
                       fontWeight: FontWeight.bold),
@@ -113,7 +113,7 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 Text(
                   'Não tem conta?',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.grey[700],
                       fontSize: 14,
                       fontWeight: FontWeight.normal),
@@ -126,7 +126,7 @@ class _LoginPageState extends State<LoginPage> {
                   },
                   child: Text(
                     'Cadastre-se',
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Brand.link,
                         fontSize: 14,
                         fontWeight: FontWeight.bold),
