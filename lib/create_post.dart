@@ -286,7 +286,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 ),
                 child: Text(
                   'GIF',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.white,
                       fontSize: 11,
                       fontWeight: FontWeight.bold),
@@ -335,7 +335,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 children: [
                   Text(
                     label,
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Colors.black87,
                         fontSize: 17,
                         fontWeight: FontWeight.normal),
@@ -345,7 +345,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                       value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Brand.link,
                           fontSize: 13,
                           fontWeight: FontWeight.bold),
@@ -414,9 +414,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
       feeling: _feeling,
       tagged: _tagged.map((u) => u.label).toList(),
       location: _location,
-      nameStyle: GoogleFonts.lato(
+      nameStyle: GoogleFonts.inter(
           color: Colors.black87, fontSize: 17, fontWeight: FontWeight.bold),
-      textStyle: GoogleFonts.lato(
+      textStyle: GoogleFonts.inter(
           color: Colors.grey[700],
           fontSize: 15,
           fontWeight: FontWeight.normal),
@@ -434,7 +434,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
         ),
         title: Text(
           'Criar post',
-          style: GoogleFonts.lato(
+          style: GoogleFonts.inter(
               color: Colors.grey[800],
               fontSize: 19,
               fontWeight: FontWeight.bold),
@@ -444,7 +444,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             onPressed: _canPost ? _publish : null,
             child: Text(
               'Postar',
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: _canPost ? Brand.pink : Colors.grey[400],
                   fontSize: 18,
                   fontWeight: FontWeight.bold),
@@ -474,7 +474,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                     backgroundColor: Brand.lilac,
                     child: Text(
                       initial,
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Brand.link,
                           fontSize: 20,
                           fontWeight: FontWeight.bold),
@@ -495,7 +495,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: Brand.background,
+                            color: Brand.surface,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -506,7 +506,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                               SizedBox(width: 6),
                               Text(
                                 'Público',
-                                style: GoogleFonts.lato(
+                                style: GoogleFonts.inter(
                                     color: Colors.grey[800],
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold),
@@ -522,7 +522,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             ),
             Expanded(
               child: Container(
-                color: Brand.background,
+                color: Brand.surface,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 child: TextField(
                   controller: _controller,
@@ -535,14 +535,14 @@ class _CreatePostPageState extends State<CreatePostPage> {
                           required isFocused,
                           required maxLength}) =>
                       null,
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.black87,
                       fontSize: 20,
                       fontWeight: FontWeight.normal),
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     hintText: 'No que você está pensando?',
-                    hintStyle: GoogleFonts.lato(
+                    hintStyle: GoogleFonts.inter(
                         color: Colors.grey[600],
                         fontSize: 24,
                         fontWeight: FontWeight.normal),
