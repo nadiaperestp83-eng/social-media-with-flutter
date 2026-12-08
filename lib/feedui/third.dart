@@ -49,10 +49,10 @@ class ThirdFeedUI extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 15.0, top: 13),
                     child: Text(
                       'Sound Byte',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
                           fontSize: 16,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -60,10 +60,10 @@ class ThirdFeedUI extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 5.0, top: 13),
                     child: Text(
                       'has checked in',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
                           fontSize: 16,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.normal),
                     ),
                   ),
@@ -75,10 +75,10 @@ class ThirdFeedUI extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 16.0),
                     child: Text(
                       'with',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
                           fontSize: 16,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.normal),
                     ),
                   ),
@@ -86,30 +86,30 @@ class ThirdFeedUI extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 4.0),
                       child: Text(
                         'Dina',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[700],
                             fontSize: 16,
-                            letterSpacing: 1,
+                            letterSpacing: 0,
                             fontWeight: FontWeight.bold),
                       )),
                   Padding(
                       padding: const EdgeInsets.only(left: 4.0),
                       child: Text(
                         'and',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[700],
                             fontSize: 16,
-                            letterSpacing: 1,
+                            letterSpacing: 0,
                             fontWeight: FontWeight.normal),
                       )),
                   Padding(
                       padding: const EdgeInsets.only(left: 4.0),
                       child: Text(
                         '8 others.',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[700],
                             fontSize: 16,
-                            letterSpacing: 1,
+                            letterSpacing: 0,
                             fontWeight: FontWeight.bold),
                       )),
                 ],
@@ -182,10 +182,10 @@ class ThirdFeedUI extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4.0, left: 10),
                   child: Text(
                     '5 Joining, Including Alan Mathew',
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Colors.grey[500],
                         fontSize: 14,
-                        letterSpacing: 1,
+                        letterSpacing: 0,
                         fontWeight: FontWeight.bold),
                   )),
             ],
@@ -248,10 +248,10 @@ class ThirdFeedUI extends StatelessWidget {
             child: Center(
               child: Text(
                 'Meet Up',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.white,
                     fontSize: 16,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
             ))
