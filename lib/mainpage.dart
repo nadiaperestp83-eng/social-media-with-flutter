@@ -40,10 +40,11 @@ class MainPage extends StatelessWidget {
                               Brand.gradient.createShader(rect),
                           child: Text(
                             'Hello',
-                            style: GoogleFonts.playfairDisplay(
+                            style: GoogleFonts.inter(
                                 color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.bold),
+                                fontSize: 28,
+                                letterSpacing: -0.8,
+                                fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),
