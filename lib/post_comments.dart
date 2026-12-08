@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/app_cache.dart';
 import 'package:walkthrough1/brand.dart';
+import 'package:walkthrough1/skeleton.dart';
 
 /// Folha de comentários (comentar, responder, curtir e apagar), estilo Facebook.
 Future<void> showCommentsSheet(
@@ -325,7 +326,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       child: c.avatarUrl.isEmpty
           ? Text(
               c.name[0].toUpperCase(),
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Brand.link,
                   fontSize: radius * 0.9,
                   fontWeight: FontWeight.bold),
@@ -339,7 +340,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     final liked = likes.contains(_myId);
     final canDelete = c.authorId == _myId || widget.postAuthorId == _myId;
 
-    final actionStyle = GoogleFonts.lato(
+    final actionStyle = GoogleFonts.inter(
         color: Colors.grey[600], fontSize: 13, fontWeight: FontWeight.bold);
 
     return Padding(
@@ -358,7 +359,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Brand.background,
+                      color: Brand.surface,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -366,7 +367,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                       children: [
                         Text(
                           c.name,
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[900],
                               fontSize: 14,
                               fontWeight: FontWeight.bold),
@@ -374,7 +375,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         SizedBox(height: 2),
                         Text(
                           c.content,
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[900], fontSize: 15),
                         ),
                       ],
@@ -386,7 +387,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                   child: Row(
                     children: [
                       Text(_ago(c.createdAt),
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[500], fontSize: 13)),
                       SizedBox(width: 14),
                       InkWell(
@@ -413,7 +414,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                       if (likes.isNotEmpty)
                         Text(
                           '👍 ${likes.length}',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[700], fontSize: 13),
                         ),
                     ],
@@ -428,7 +429,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
   }
 
   Widget _buildList() {
-    if (_loading) return Center(child: CircularProgressIndicator());
+    if (_loading) return CommentsSkeleton();
 
     if (_error) {
       return Center(
@@ -443,7 +444,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
           child: Text(
             'Não foi possível carregar. Toque para tentar de novo.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.lato(color: Colors.grey[700]),
+            style: GoogleFonts.inter(color: Colors.grey[700]),
           ),
         ),
       );
@@ -453,7 +454,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       return Center(
         child: Text(
           'Seja o primeiro a comentar.',
-          style: GoogleFonts.lato(color: Colors.grey[500], fontSize: 15),
+          style: GoogleFonts.inter(color: Colors.grey[500], fontSize: 15),
         ),
       );
     }
@@ -489,10 +490,10 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                           : (_comments.length == 1
                               ? '1 comentário'
                               : '${_comments.length} comentários'),
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[800],
                           fontSize: 18,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -507,14 +508,14 @@ class _CommentsSheetState extends State<_CommentsSheet> {
             Expanded(child: _buildList()),
             if (_replyTo != null)
               Container(
-                color: Brand.background,
+                color: Brand.surface,
                 padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         'Respondendo a ${_replyTo!.name}',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[700], fontSize: 13),
                       ),
                     ),
@@ -554,7 +555,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         decoration: InputDecoration(
                           hintText: 'Escreva um comentário...',
                           filled: true,
-                          fillColor: Brand.background,
+                          fillColor: Brand.surface,
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 10),
                           border: OutlineInputBorder(
