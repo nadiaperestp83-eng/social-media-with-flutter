@@ -158,7 +158,7 @@ class _CreateStatusPageState extends State<CreateStatusPage> {
         ),
         title: Text(
           'Novo status',
-          style: GoogleFonts.lato(
+          style: GoogleFonts.inter(
               color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -184,7 +184,7 @@ class _CreateStatusPageState extends State<CreateStatusPage> {
                       Text(
                         'Escolha uma foto para o seu status.\nEla fica no ar por 24 horas.',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.white70, fontSize: 15, height: 1.4),
                       ),
                       if (_error != null) ...[
@@ -192,7 +192,7 @@ class _CreateStatusPageState extends State<CreateStatusPage> {
                         Text(
                           _error!,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.lato(color: Brand.blush),
+                          style: GoogleFonts.inter(color: Brand.blush),
                         ),
                       ],
                       SizedBox(height: 22),
@@ -227,7 +227,7 @@ class _CreateStatusPageState extends State<CreateStatusPage> {
                       maxLines: 2,
                       minLines: 1,
                       textCapitalization: TextCapitalization.sentences,
-                      style: GoogleFonts.lato(color: Colors.white, fontSize: 16),
+                      style: GoogleFonts.inter(color: Colors.white, fontSize: 16),
                       buildCounter: (context,
                               {required currentLength,
                               required isFocused,
@@ -235,7 +235,7 @@ class _CreateStatusPageState extends State<CreateStatusPage> {
                           null,
                       decoration: InputDecoration(
                         hintText: 'Adicione uma legenda...',
-                        hintStyle: GoogleFonts.lato(color: Colors.white54),
+                        hintStyle: GoogleFonts.inter(color: Colors.white54),
                         filled: true,
                         fillColor: Color(0x33FFFFFF),
                         contentPadding: const EdgeInsets.symmetric(
@@ -253,7 +253,7 @@ class _CreateStatusPageState extends State<CreateStatusPage> {
                       child: Text(
                         _error!,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.lato(color: Brand.blush, fontSize: 13),
+                        style: GoogleFonts.inter(color: Brand.blush, fontSize: 13),
                       ),
                     ),
                   Padding(
