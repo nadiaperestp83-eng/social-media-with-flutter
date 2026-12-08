@@ -95,10 +95,10 @@ class _ShareSheetState extends State<_ShareSheet> {
                   Expanded(
                     child: Text(
                       'Compartilhar',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[800],
                           fontSize: 18,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -115,7 +115,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: Text(
                   _error!,
-                  style: GoogleFonts.lato(color: Colors.red[700], fontSize: 13),
+                  style: GoogleFonts.inter(color: Colors.red[700], fontSize: 13),
                 ),
               ),
             if (!_withComment) ...[
@@ -123,14 +123,14 @@ class _ShareSheetState extends State<_ShareSheet> {
                 leading: Icon(Icons.shortcut, color: Brand.pink, size: 28),
                 title: Text(
                   'Compartilhar agora',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.grey[900],
                       fontSize: 16,
                       fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
                   'Publica no seu perfil · Público',
-                  style: GoogleFonts.lato(color: Colors.grey[600]),
+                  style: GoogleFonts.inter(color: Colors.grey[600]),
                 ),
                 trailing: _sending
                     ? SizedBox(
@@ -145,14 +145,14 @@ class _ShareSheetState extends State<_ShareSheet> {
                 leading: Icon(Icons.edit_note, color: Brand.pink, size: 30),
                 title: Text(
                   'Compartilhar com comentário…',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.grey[900],
                       fontSize: 16,
                       fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
                   'Escreva algo antes de publicar',
-                  style: GoogleFonts.lato(color: Colors.grey[600]),
+                  style: GoogleFonts.inter(color: Colors.grey[600]),
                 ),
                 onTap: _sending ? null : () => setState(() => _withComment = true),
               ),
@@ -173,7 +173,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                       decoration: InputDecoration(
                         hintText: 'Diga algo sobre isso...',
                         filled: true,
-                        fillColor: Brand.background,
+                        fillColor: Brand.surface,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
