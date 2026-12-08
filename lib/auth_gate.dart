@@ -37,10 +37,10 @@ class ConfigMissingPage extends StatelessWidget {
           child: Text(
             'Supabase não configurado.\n\nCrie os secrets SUPABASE_URL e SUPABASE_ANON_KEY no GitHub e rode o build novamente.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.lato(
+            style: GoogleFonts.inter(
                 color: Colors.grey[700],
                 fontSize: 15,
-                letterSpacing: 1,
+                letterSpacing: 0,
                 fontWeight: FontWeight.normal),
           ),
         ),
