@@ -11,6 +11,7 @@ import 'package:walkthrough1/edit_profile.dart';
 import 'package:walkthrough1/post_card.dart';
 import 'package:walkthrough1/profile_data.dart';
 import 'package:walkthrough1/profile_settings.dart';
+import 'package:walkthrough1/skeleton.dart';
 
 /// Perfil. Sem [userId] mostra o perfil de quem está logado (aba Perfil).
 /// Com [userId] mostra o perfil de outra pessoa.
@@ -231,7 +232,7 @@ class _ProfileState extends State<Profile> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Brand.lilac, width: 1.5),
+        border: Border.all(color: Brand.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -242,7 +243,7 @@ class _ProfileState extends State<Profile> {
             child: Text(
               text,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Brand.ink, fontSize: 14, fontWeight: FontWeight.bold),
             ),
           ),
@@ -345,7 +346,7 @@ class _ProfileState extends State<Profile> {
                                     ? null
                                     : Text(
                                         p.name[0].toUpperCase(),
-                                        style: GoogleFonts.playfairDisplay(
+                                        style: GoogleFonts.inter(
                                             color: Brand.link,
                                             fontSize: 48,
                                             fontWeight: FontWeight.bold),
@@ -375,7 +376,7 @@ class _ProfileState extends State<Profile> {
           child: Text(
             p.name,
             textAlign: TextAlign.center,
-            style: GoogleFonts.playfairDisplay(
+            style: GoogleFonts.inter(
                 color: Brand.ink, fontSize: 28, fontWeight: FontWeight.bold),
           ),
         ),
@@ -385,10 +386,10 @@ class _ProfileState extends State<Profile> {
             child: Text(
               '@${p.username}',
               textAlign: TextAlign.center,
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Brand.link,
                   fontSize: 16,
-                  letterSpacing: 1,
+                  letterSpacing: 0,
                   fontWeight: FontWeight.bold),
             ),
           ),
@@ -410,10 +411,10 @@ class _ProfileState extends State<Profile> {
             child: Text(
               p.bio,
               textAlign: TextAlign.center,
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Brand.ink,
                   fontSize: 15,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0,
                   fontWeight: FontWeight.normal),
             ),
           )
@@ -422,7 +423,7 @@ class _ProfileState extends State<Profile> {
             onPressed: _openEdit,
             child: Text(
               'Adicionar bio',
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Brand.link, fontWeight: FontWeight.bold),
             ),
           ),
@@ -457,10 +458,10 @@ class _ProfileState extends State<Profile> {
             child: Text(
               label,
               textAlign: TextAlign.center,
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: selected ? Colors.white : Brand.inkSoft,
                   fontSize: 16,
-                  letterSpacing: 1,
+                  letterSpacing: 0,
                   fontWeight: FontWeight.bold),
             ),
           ),
@@ -488,7 +489,7 @@ class _ProfileState extends State<Profile> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Brand.background,
+                  color: Brand.surface,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, size: 20, color: Brand.pink),
@@ -497,7 +498,7 @@ class _ProfileState extends State<Profile> {
               Expanded(
                 child: Text(
                   text,
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Brand.ink,
                       fontSize: 16,
                       fontWeight: FontWeight.bold),
@@ -527,7 +528,7 @@ class _ProfileState extends State<Profile> {
               Expanded(
                 child: Text(
                   'Dados pessoais',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Brand.ink,
                       fontSize: 19,
                       fontWeight: FontWeight.bold),
@@ -550,7 +551,7 @@ class _ProfileState extends State<Profile> {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 'Toque no lápis para adicionar cidade, nascimento e gênero.',
-                style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 14),
+                style: GoogleFonts.inter(color: Brand.inkSoft, fontSize: 14),
               ),
             )
           else
@@ -582,7 +583,7 @@ class _ProfileState extends State<Profile> {
                         padding: const EdgeInsets.only(left: 10, top: 4),
                         child: Text(
                           'Conexões',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[900],
                               fontSize: 16,
                               letterSpacing: 0,
@@ -597,7 +598,7 @@ class _ProfileState extends State<Profile> {
                   padding: const EdgeInsets.only(right: 20, top: 14),
                   child: Text(
                     '12 em comum',
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Colors.grey[600],
                         fontSize: 14,
                         letterSpacing: 0,
@@ -640,10 +641,10 @@ class _ProfileState extends State<Profile> {
                           padding: const EdgeInsets.only(left: 20.0, top: 10),
                           child: Text(
                             'Amy\nPatterson',
-                            style: GoogleFonts.averageSans(
+                            style: GoogleFonts.inter(
                                 color: Colors.grey[700],
                                 fontSize: 14,
-                                letterSpacing: 1,
+                                letterSpacing: 0,
                                 fontWeight: FontWeight.normal),
                             textAlign: TextAlign.center,
                           )),
@@ -674,10 +675,10 @@ class _ProfileState extends State<Profile> {
                           padding: const EdgeInsets.only(left: 30.0, top: 10),
                           child: Text(
                             'Buttle\nBenzos',
-                            style: GoogleFonts.averageSans(
+                            style: GoogleFonts.inter(
                                 color: Colors.grey[700],
                                 fontSize: 14,
-                                letterSpacing: 1,
+                                letterSpacing: 0,
                                 fontWeight: FontWeight.normal),
                             textAlign: TextAlign.center,
                           )),
@@ -708,10 +709,10 @@ class _ProfileState extends State<Profile> {
                           padding: const EdgeInsets.only(left: 30.0, top: 10),
                           child: Text(
                             'Trump\nDonald',
-                            style: GoogleFonts.averageSans(
+                            style: GoogleFonts.inter(
                                 color: Colors.grey[700],
                                 fontSize: 14,
-                                letterSpacing: 1,
+                                letterSpacing: 0,
                                 fontWeight: FontWeight.normal),
                             textAlign: TextAlign.center,
                           )),
@@ -742,10 +743,10 @@ class _ProfileState extends State<Profile> {
                           padding: const EdgeInsets.only(left: 30.0, top: 10),
                           child: Text(
                             'Amy\nPatterson',
-                            style: GoogleFonts.averageSans(
+                            style: GoogleFonts.inter(
                                 color: Colors.grey[700],
                                 fontSize: 14,
-                                letterSpacing: 1,
+                                letterSpacing: 0,
                                 fontWeight: FontWeight.normal),
                             textAlign: TextAlign.center,
                           )),
@@ -771,10 +772,10 @@ class _ProfileState extends State<Profile> {
                   child: Center(
                       child: Text(
                     'Ver tudo',
-                    style: GoogleFonts.averageSans(
+                    style: GoogleFonts.inter(
                         color: Colors.grey[600],
                         fontSize: 14,
-                        letterSpacing: 1,
+                        letterSpacing: 0,
                         fontWeight: FontWeight.bold),
                     textAlign: TextAlign.center,
                   ))),
@@ -800,7 +801,7 @@ class _ProfileState extends State<Profile> {
                 ? null
                 : Text(
                     p.name[0].toUpperCase(),
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Brand.link, fontWeight: FontWeight.bold),
                   ),
           ),
@@ -812,12 +813,12 @@ class _ProfileState extends State<Profile> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
                 decoration: BoxDecoration(
-                  color: Brand.background,
+                  color: Brand.surface,
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Text(
                   'No que você está pensando?',
-                  style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 15),
+                  style: GoogleFonts.inter(color: Brand.inkSoft, fontSize: 15),
                 ),
               ),
             ),
@@ -839,7 +840,7 @@ class _ProfileState extends State<Profile> {
           padding: const EdgeInsets.fromLTRB(22, 10, 20, 10),
           child: Text(
             'Posts',
-            style: GoogleFonts.playfairDisplay(
+            style: GoogleFonts.inter(
                 color: Brand.ink, fontSize: 24, fontWeight: FontWeight.bold),
           ),
         ),
@@ -850,7 +851,7 @@ class _ProfileState extends State<Profile> {
             child: Text(
               'Nenhuma postagem ainda.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 15),
+              style: GoogleFonts.inter(color: Brand.inkSoft, fontSize: 15),
             ),
           )
         else
@@ -878,7 +879,7 @@ class _ProfileState extends State<Profile> {
         child: Text(
           'Nenhuma foto ainda.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 15),
+          style: GoogleFonts.inter(color: Brand.inkSoft, fontSize: 15),
         ),
       );
     }
@@ -910,10 +911,10 @@ class _ProfileState extends State<Profile> {
 
     Widget body;
     if (p == null) {
-      body = Center(
-        child: _loading
-            ? CircularProgressIndicator(color: Brand.pink)
-            : Padding(
+      body = _loading
+          ? ProfileSkeleton()
+          : Center(
+        child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -921,7 +922,7 @@ class _ProfileState extends State<Profile> {
                     Text(
                       'Não foi possível carregar o perfil.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.lato(color: Brand.ink, fontSize: 15),
+                      style: GoogleFonts.inter(color: Brand.ink, fontSize: 15),
                     ),
                     TextButton(
                       onPressed: () {
@@ -933,7 +934,7 @@ class _ProfileState extends State<Profile> {
                       },
                       child: Text(
                         'Tentar de novo',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Brand.link, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -976,10 +977,10 @@ class _ProfileState extends State<Profile> {
         iconTheme: IconThemeData(color: Brand.ink),
         title: Text(
           p?.name ?? '',
-          style: GoogleFonts.lato(
+          style: GoogleFonts.inter(
               color: Brand.ink,
               fontSize: 17,
-              letterSpacing: 1,
+              letterSpacing: 0,
               fontWeight: FontWeight.bold),
         ),
         actions: [
