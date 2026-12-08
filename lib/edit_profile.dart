@@ -170,7 +170,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       labelText: label,
       prefixIcon: icon != null ? Icon(icon) : null,
       filled: true,
-      fillColor: Brand.background,
+      fillColor: Brand.surface,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
@@ -187,7 +187,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       padding: const EdgeInsets.only(top: 24, bottom: 10),
       child: Text(
         text,
-        style: GoogleFonts.lato(
+        style: GoogleFonts.inter(
             color: Colors.grey[900],
             fontSize: 18,
             fontWeight: FontWeight.bold),
@@ -200,7 +200,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       onPressed: _saving ? null : onTap,
       child: Text(
         'Alterar',
-        style: GoogleFonts.lato(
+        style: GoogleFonts.inter(
             color: Brand.pink, fontSize: 16, fontWeight: FontWeight.bold),
       ),
     );
@@ -221,7 +221,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: image == null
           ? Text(
               p.name[0].toUpperCase(),
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Brand.link,
                   fontSize: 36,
                   fontWeight: FontWeight.bold),
@@ -273,10 +273,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
         iconTheme: IconThemeData(color: Colors.grey[800]),
         title: Text(
           'Editar perfil',
-          style: GoogleFonts.lato(
+          style: GoogleFonts.inter(
               color: Colors.grey[800],
               fontSize: 18,
-              letterSpacing: 1,
+              letterSpacing: 0,
               fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -284,7 +284,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             onPressed: _saving ? null : _save,
             child: Text(
               'Salvar',
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: _saving ? Colors.grey[400] : Brand.pink,
                   fontSize: 18,
                   fontWeight: FontWeight.bold),
@@ -330,7 +330,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
-                color: Brand.background,
+                color: Brand.surface,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -340,7 +340,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   Expanded(
                     child: Text(
                       p.username.isNotEmpty ? p.username : '—',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700], fontSize: 16),
                     ),
                   ),
@@ -352,7 +352,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               padding: const EdgeInsets.fromLTRB(4, 6, 4, 16),
               child: Text(
                 'O nome de usuário não pode ser alterado.',
-                style: GoogleFonts.lato(color: Colors.grey[600], fontSize: 12),
+                style: GoogleFonts.inter(color: Colors.grey[600], fontSize: 12),
               ),
             ),
             TextField(
@@ -387,7 +387,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
                 decoration: BoxDecoration(
-                  color: Brand.background,
+                  color: Brand.surface,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -399,7 +399,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         _birth != null
                             ? formatBirthDate(_birth!)
                             : 'Data de nascimento',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: _birth != null
                                 ? Colors.grey[900]
                                 : Colors.grey[600],
@@ -418,7 +418,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             SizedBox(height: 16),
             Text(
               'Gênero',
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Colors.grey[700],
                   fontSize: 14,
                   fontWeight: FontWeight.bold),
