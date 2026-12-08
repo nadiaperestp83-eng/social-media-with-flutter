@@ -23,10 +23,10 @@ class Connections extends StatelessWidget {
                   ),
                   child: Text(
                     'Connections',
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Colors.grey[700],
                         fontSize: 20,
-                        letterSpacing: 1,
+                        letterSpacing: 0,
                         fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -37,10 +37,10 @@ class Connections extends StatelessWidget {
                   ),
                   child: Text(
                     '275 Total',
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Colors.grey[700],
                         fontSize: 13,
-                        letterSpacing: 1,
+                        letterSpacing: 0,
                         fontWeight: FontWeight.normal),
                   ),
                 ),
@@ -57,7 +57,7 @@ class Connections extends StatelessWidget {
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.search),
                     hintText: '   Search Contacts . . . .',
-                    hintStyle: GoogleFonts.lato(
+                    hintStyle: GoogleFonts.inter(
                         color: Colors.grey[600],
                         fontSize: 15,
                         fontWeight: FontWeight.normal),
@@ -93,10 +93,10 @@ class Connections extends StatelessWidget {
                         padding: const EdgeInsets.all(8.0),
                         child: Text(
                           '#Socio',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[700],
                               fontSize: 14,
-                              letterSpacing: 1,
+                              letterSpacing: 0,
                               fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -112,10 +112,10 @@ class Connections extends StatelessWidget {
                         padding: const EdgeInsets.all(8.0),
                         child: Text(
                           '#Trend',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[700],
                               fontSize: 14,
-                              letterSpacing: 1,
+                              letterSpacing: 0,
                               fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -131,10 +131,10 @@ class Connections extends StatelessWidget {
                         padding: const EdgeInsets.all(8.0),
                         child: Text(
                           '#Slack',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[700],
                               fontSize: 14,
-                              letterSpacing: 1,
+                              letterSpacing: 0,
                               fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -150,10 +150,10 @@ class Connections extends StatelessWidget {
                         padding: const EdgeInsets.all(8.0),
                         child: Text(
                           '#Designer',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[700],
                               fontSize: 14,
-                              letterSpacing: 1,
+                              letterSpacing: 0,
                               fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -169,10 +169,10 @@ class Connections extends StatelessWidget {
               ),
               child: Text(
                 'A',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[700],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
             ),
@@ -202,18 +202,18 @@ class Connections extends StatelessWidget {
                 ),
                 title: Text(
                   'Alan Patterson',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.grey[700],
                       fontSize: 18,
-                      letterSpacing: 1,
+                      letterSpacing: 0,
                       fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
                   'Software Engineer At Google',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.grey[500],
                       fontSize: 15,
-                      letterSpacing: 1,
+                      letterSpacing: 0,
                       fontWeight: FontWeight.normal),
                 ),
               ),
@@ -233,18 +233,18 @@ class Connections extends StatelessWidget {
               ),
               title: Text(
                 'Adam Mathew',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[700],
                     fontSize: 18,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 'Life Science Engineer At Microsoft',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[500],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.normal),
               ),
             ),
@@ -263,18 +263,18 @@ class Connections extends StatelessWidget {
               ),
               title: Text(
                 'Amaz Benzos',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[700],
                     fontSize: 18,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 'Simple Guy At Amazon',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[500],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.normal),
               ),
             ),
@@ -285,10 +285,10 @@ class Connections extends StatelessWidget {
               ),
               child: Text(
                 'B',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[700],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
             ),
@@ -307,18 +307,18 @@ class Connections extends StatelessWidget {
               ),
               title: Text(
                 'Birat Kholi',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[700],
                     fontSize: 18,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 'Leg Square Engineer At Cricket',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[500],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.normal),
               ),
             ),
@@ -337,18 +337,18 @@ class Connections extends StatelessWidget {
               ),
               title: Text(
                 'Bengel Priya',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[700],
                     fontSize: 18,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 'Software Engineer At Google',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[500],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.normal),
               ),
             ),
@@ -359,10 +359,10 @@ class Connections extends StatelessWidget {
               ),
               child: Text(
                 'C',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[700],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
             ),
@@ -381,18 +381,18 @@ class Connections extends StatelessWidget {
               ),
               title: Text(
                 'Cat Dog',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[700],
                     fontSize: 18,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 'Meow Engineer At House',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[500],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.normal),
               ),
             ),
