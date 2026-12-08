@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:story_view/story_view.dart';
 import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/post_stats.dart';
+import 'package:walkthrough1/skeleton.dart';
 import 'package:walkthrough1/status_data.dart';
 
 String _ago(DateTime? d) {
@@ -256,7 +257,7 @@ class _GroupViewerState extends State<_GroupViewer> {
             child: group.avatarUrl.isEmpty
                 ? Text(
                     group.name[0].toUpperCase(),
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Brand.link, fontWeight: FontWeight.bold),
                   )
                 : null,
@@ -270,14 +271,14 @@ class _GroupViewerState extends State<_GroupViewer> {
                   _isMe ? 'Seu status' : group.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.bold),
                 ),
                 Text(
                   _ago(_current.createdAt),
-                  style: GoogleFonts.lato(color: Colors.white70, fontSize: 12),
+                  style: GoogleFonts.inter(color: Colors.white70, fontSize: 12),
                 ),
               ],
             ),
@@ -346,7 +347,7 @@ class _GroupViewerState extends State<_GroupViewer> {
             SizedBox(width: 8),
             Text(
               _viewCount == 1 ? '1 visualização' : '$_viewCount visualizações',
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Colors.white,
                   fontSize: 15,
                   fontWeight: FontWeight.bold),
@@ -419,7 +420,7 @@ class _GroupViewerState extends State<_GroupViewer> {
               child: Text(
                 caption,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.white,
                     fontSize: 17,
                     height: 1.3,
@@ -475,14 +476,14 @@ class _ViewersSheetState extends State<_ViewersSheet> {
     if (_error) {
       body = Center(
         child: Text('Não foi possível carregar.',
-            style: GoogleFonts.lato(color: Brand.inkSoft)),
+            style: GoogleFonts.inter(color: Brand.inkSoft)),
       );
     } else if (viewers == null) {
-      body = Center(child: CircularProgressIndicator(color: Brand.pink));
+      body = ViewersSkeleton();
     } else if (viewers.isEmpty) {
       body = Center(
         child: Text('Ninguém viu ainda.',
-            style: GoogleFonts.lato(color: Brand.inkSoft, fontSize: 15)),
+            style: GoogleFonts.inter(color: Brand.inkSoft, fontSize: 15)),
       );
     } else {
       body = ListView.builder(
@@ -511,18 +512,18 @@ class _ViewersSheetState extends State<_ViewersSheet> {
                   avatar.isNotEmpty ? CachedNetworkImageProvider(avatar) : null,
               child: avatar.isEmpty
                   ? Text(name[0].toUpperCase(),
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Brand.link, fontWeight: FontWeight.bold))
                   : null,
             ),
             title: Text(
               name,
-              style: GoogleFonts.lato(
+              style: GoogleFonts.inter(
                   color: Brand.ink, fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
               _ago(when),
-              style: GoogleFonts.lato(color: Brand.inkSoft),
+              style: GoogleFonts.inter(color: Brand.inkSoft),
             ),
             trailing: reaction.isNotEmpty
                 ? Text(reactionEmoji(reaction), style: TextStyle(fontSize: 26))
@@ -547,10 +548,10 @@ class _ViewersSheetState extends State<_ViewersSheet> {
                         : (viewers.length == 1
                             ? '1 visualização'
                             : '${viewers.length} visualizações'),
-                    style: GoogleFonts.lato(
+                    style: GoogleFonts.inter(
                         color: Brand.ink,
                         fontSize: 18,
-                        letterSpacing: 1,
+                        letterSpacing: 0,
                         fontWeight: FontWeight.bold),
                   ),
                 ),
