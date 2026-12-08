@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/app_cache.dart';
 import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/post_card.dart';
+import 'package:walkthrough1/skeleton.dart';
 import 'package:walkthrough1/status_create.dart';
 import 'package:walkthrough1/status_data.dart';
 import 'package:walkthrough1/status_viewer.dart';
@@ -27,6 +28,7 @@ class _StatusState extends State<Status> {
   static const String _cacheKey = 'statuses';
 
   StatusData _data = StatusData.empty();
+  bool _ready = false;
   String? _snapshot;
   RealtimeChannel? _channel;
 
@@ -60,6 +62,7 @@ class _StatusState extends State<Status> {
     try {
       _data = StatusData.fromJson(Map<String, dynamic>.from(cached));
       _snapshot = jsonEncode(_data.toJson());
+      _ready = _data.meId.isNotEmpty;
     } catch (_) {
       _data = StatusData.empty();
     }
@@ -80,15 +83,17 @@ class _StatusState extends State<Status> {
 
       final json = fresh.toJson();
       final snapshot = jsonEncode(json);
-      if (snapshot == _snapshot) return; // nada mudou: não reconstrói
+      if (snapshot == _snapshot && _ready) return; // nada mudou: não reconstrói
 
       setState(() {
         _data = fresh;
+        _ready = true;
         _snapshot = snapshot;
       });
       AppCache.write(_cacheKey, json);
     } catch (_) {
       // Com cache na tela, falha de rede passa em silêncio.
+      if (mounted && !_ready) setState(() => _ready = true);
     }
   }
 
@@ -149,9 +154,9 @@ class _StatusState extends State<Status> {
 
   // --------------------------------------------------------------------- UI
 
-  /// Mesmo desenho do fork: círculo com anel amarelo, nome embaixo e,
-  /// no primeiro item, o botão + laranja.
-  /// Anel amarelo = ainda não visto; anel branco = já visto.
+  /// Mesmo desenho do fork (círculo com anel, nome embaixo e botão + no primeiro
+  /// item), agora na cor primária: anel em gradiente = ainda não visto;
+  /// anel cinza fino = já visto.
   Widget _tile({
     required String label,
     required String avatarUrl,
@@ -171,50 +176,61 @@ class _StatusState extends State<Status> {
             child: Stack(
               children: <Widget>[
                 Container(
-                  height: 78,
+                  height: 71,
                   width: 71,
-                  margin: const EdgeInsets.only(
-                      left: 8.0, right: 8, top: 25, bottom: 5),
-                  padding: const EdgeInsets.all(2.0),
-                  decoration: BoxDecoration(
-                      border: Border.all(
-                          color: unseen ? Colors.yellow[600]! : Colors.white,
-                          width: 2),
-                      borderRadius: BorderRadius.circular(140)),
-                  child: CircleAvatar(
-                    backgroundColor: Brand.lilac,
-                    backgroundImage: avatarUrl.isNotEmpty
-                        ? CachedNetworkImageProvider(avatarUrl)
-                        : null,
-                    child: avatarUrl.isEmpty
-                        ? Text(
-                            initial,
-                            style: GoogleFonts.lato(
-                                color: Brand.link,
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold),
-                          )
-                        : null,
+                  margin: const EdgeInsets.fromLTRB(8, 25, 8, 4),
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: unseen
+                      ? BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Brand.pinkVivid, Brand.purple],
+                          ),
+                        )
+                      : BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Brand.border, width: 2),
+                        ),
+                  child: Container(
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: CircleAvatar(
+                      backgroundColor: Brand.lilac,
+                      backgroundImage: avatarUrl.isNotEmpty
+                          ? CachedNetworkImageProvider(avatarUrl)
+                          : null,
+                      child: avatarUrl.isEmpty
+                          ? Text(
+                              initial,
+                              style: GoogleFonts.inter(
+                                  color: Brand.link,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold),
+                            )
+                          : null,
+                    ),
                   ),
                 ),
                 if (onPlus != null)
                   Positioned(
                     bottom: 7,
-                    right: 8, //give the values according to your requirement
+                    right: 8,
                     child: GestureDetector(
                       onTap: onPlus,
-                      child: Material(
-                          color: Colors.orange,
-                          elevation: 10,
-                          borderRadius: BorderRadius.circular(100),
-                          child: Padding(
-                            padding: const EdgeInsets.all(3.0),
-                            child: Icon(
-                              Icons.add,
-                              size: 18,
-                              color: Colors.white,
-                            ),
-                          )),
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          gradient: Brand.gradient,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: Icon(Icons.add, size: 16, color: Colors.white),
+                      ),
                     ),
                   ),
               ],
@@ -227,11 +243,10 @@ class _StatusState extends State<Status> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: GoogleFonts.lato(
-                  color: Colors.grey[700],
+              style: GoogleFonts.inter(
+                  color: Brand.ink,
                   fontSize: 12,
-                  letterSpacing: 1,
-                  fontWeight: FontWeight.normal),
+                  fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -254,6 +269,10 @@ class _StatusState extends State<Status> {
     final playlist = <StatusGroup>[if (mine != null) mine, ...others];
 
     final myName = _data.meName.isNotEmpty ? _data.meName : 'Você';
+
+    if (!_ready) {
+      return Container(color: Colors.white, child: StatusSkeleton());
+    }
 
     return Container(
       color: Colors.white,
