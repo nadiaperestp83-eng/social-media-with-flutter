@@ -18,6 +18,7 @@
 // }
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/app_cache.dart';
 import 'package:walkthrough1/auth_gate.dart';
@@ -58,6 +59,14 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme:
+            ColorScheme.fromSeed(seedColor: Brand.pink).copyWith(surface: Colors.white),
+        scaffoldBackgroundColor: Colors.white,
+        textTheme: GoogleFonts.interTextTheme(),
+        dividerTheme: DividerThemeData(color: Brand.divider, thickness: 1, space: 1),
+      ),
       home: Env.isConfigured
           ? AuthGate(signedIn: MyNavigationBar())
           : ConfigMissingPage(),
@@ -126,13 +135,7 @@ class _MyNavigationBarState extends State<MyNavigationBar> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x146F3ED6),
-              blurRadius: 20,
-              offset: Offset(0, -4),
-            ),
-          ],
+          border: Border(top: BorderSide(color: Brand.divider, width: 1)),
         ),
         child: BottomNavigationBar(
           items: <BottomNavigationBarItem>[
