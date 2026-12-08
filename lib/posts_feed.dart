@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/app_cache.dart';
 import 'package:walkthrough1/post_card.dart';
 import 'package:walkthrough1/profile.dart';
+import 'package:walkthrough1/skeleton.dart';
 
 // create_post.dart importa este arquivo para usar o postsRefresh.
 export 'package:walkthrough1/post_card.dart' show postsRefresh;
@@ -30,6 +31,7 @@ class _PostsFeedState extends State<PostsFeed> {
   List<Map<String, dynamic>> _posts = [];
   PostExtras _extras = PostExtras.empty();
   bool _error = false;
+  bool _ready = false; // false = ainda sem dados: mostra o esqueleto
   String? _snapshot; // JSON do que está na tela (para evitar reconstruir à toa)
   RealtimeChannel? _channel;
 
@@ -65,6 +67,7 @@ class _PostsFeedState extends State<PostsFeed> {
         Map<String, dynamic>.from(cached['extras'] as Map),
       );
       _snapshot = jsonEncode(cached);
+      _ready = _posts.isNotEmpty;
     } catch (_) {
       _posts = [];
       _extras = PostExtras.empty();
@@ -101,12 +104,13 @@ class _PostsFeedState extends State<PostsFeed> {
       final snapshot = jsonEncode(payload);
 
       // Igual ao que já está na tela: não reconstrói nada.
-      if (snapshot == _snapshot && !_error) return;
+      if (snapshot == _snapshot && !_error && _ready) return;
 
       setState(() {
         _posts = posts;
         _extras = extras;
         _error = false;
+        _ready = true;
         _snapshot = snapshot;
       });
       AppCache.write(_cacheKey, payload);
@@ -195,14 +199,18 @@ class _PostsFeedState extends State<PostsFeed> {
           child: Text(
             'Não foi possível carregar as postagens. Toque para tentar de novo.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.lato(
+            style: GoogleFonts.inter(
                 color: Colors.grey[500],
                 fontSize: 13,
-                letterSpacing: 1,
+                letterSpacing: 0,
                 fontWeight: FontWeight.normal),
           ),
         ),
       );
+    }
+
+    if (!_ready && _posts.isEmpty) {
+      return FeedSkeleton();
     }
 
     if (_posts.isEmpty) {
