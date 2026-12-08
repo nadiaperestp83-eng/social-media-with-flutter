@@ -47,10 +47,10 @@ class FourthFeedUI extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 15.0, top: 13),
                     child: Text(
                       'Sound Byte',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
                           fontSize: 16,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -58,10 +58,10 @@ class FourthFeedUI extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 5.0, top: 13),
                     child: Text(
                       'has checked in',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
                           fontSize: 16,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.normal),
                     ),
                   ),
@@ -73,10 +73,10 @@ class FourthFeedUI extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 16.0),
                     child: Text(
                       'with',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
                           fontSize: 16,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontWeight: FontWeight.normal),
                     ),
                   ),
@@ -84,30 +84,30 @@ class FourthFeedUI extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 4.0),
                       child: Text(
                         'Dina',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[700],
                             fontSize: 16,
-                            letterSpacing: 1,
+                            letterSpacing: 0,
                             fontWeight: FontWeight.bold),
                       )),
                   Padding(
                       padding: const EdgeInsets.only(left: 4.0),
                       child: Text(
                         'and',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[700],
                             fontSize: 16,
-                            letterSpacing: 1,
+                            letterSpacing: 0,
                             fontWeight: FontWeight.normal),
                       )),
                   Padding(
                       padding: const EdgeInsets.only(left: 4.0),
                       child: Text(
                         '8 others.',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[700],
                             fontSize: 16,
-                            letterSpacing: 1,
+                            letterSpacing: 0,
                             fontWeight: FontWeight.bold),
                       )),
                 ],
@@ -126,10 +126,10 @@ class FourthFeedUI extends StatelessWidget {
           padding: const EdgeInsets.only(left: 20.0, top: 16, right: 13),
           child: Text(
             'Here\'s Part 3 Of HTML Mini Series. Hope You all will enjoy',
-            style: GoogleFonts.lato(
+            style: GoogleFonts.inter(
                 color: Colors.grey[700],
                 fontSize: 15,
-                letterSpacing: 1,
+                letterSpacing: 0,
                 fontWeight: FontWeight.normal),
           ),
         ),
@@ -152,10 +152,10 @@ class FourthFeedUI extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 18.0, top: 13),
                       child: Text(
                         'HTML 5 Tip - Part 3',
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.inter(
                             color: Colors.grey[700],
                             fontSize: 15,
-                            letterSpacing: 1,
+                            letterSpacing: 0,
                             fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -177,10 +177,10 @@ class FourthFeedUI extends StatelessWidget {
                                   left: 10.0, right: 10, top: 3, bottom: 3),
                               child: Text(
                                 'Advice',
-                                style: GoogleFonts.lato(
+                                style: GoogleFonts.inter(
                                     color: Colors.orange[400],
                                     fontSize: 14,
-                                    letterSpacing: 1,
+                                    letterSpacing: 0,
                                     fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -189,10 +189,10 @@ class FourthFeedUI extends StatelessWidget {
                         SizedBox(width: 10),
                         Text(
                           'Oct 6 - 7:21',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[500],
                               fontSize: 14,
-                              letterSpacing: 1,
+                              letterSpacing: 0,
                               fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -231,10 +231,10 @@ class FourthFeedUI extends StatelessWidget {
                   ),
                   // Text(
                   //   '45',
-                  //   style: GoogleFonts.averageSans(
+                  //   style: GoogleFonts.inter(
                   //       color: Colors.grey[700],
                   //       fontSize: 22,
-                  //       letterSpacing: 1,
+                  //       letterSpacing: 0,
                   //       fontWeight: FontWeight.normal),
                   // ),
                 ],
@@ -253,10 +253,10 @@ class FourthFeedUI extends StatelessWidget {
                   ),
                   Text(
                     '45',
-                    style: GoogleFonts.averageSans(
+                    style: GoogleFonts.inter(
                         color: Colors.grey[700],
                         fontSize: 22,
-                        letterSpacing: 1,
+                        letterSpacing: 0,
                         fontWeight: FontWeight.normal),
                   ),
                 ],
