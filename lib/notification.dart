@@ -15,10 +15,10 @@ class NotificationPage extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 16.0),
                 child: Text(
                   'Notifications',
-                  style: GoogleFonts.lato(
+                  style: GoogleFonts.inter(
                       color: Colors.grey[700],
                       fontSize: 18,
-                      letterSpacing: 1,
+                      letterSpacing: 0,
                       fontWeight: FontWeight.bold),
                 ),
               ),
@@ -34,10 +34,10 @@ class NotificationPage extends StatelessWidget {
             Center(
               child: Text(
                 'Today',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[600],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.normal),
               ),
             ),
@@ -74,17 +74,17 @@ class NotificationPage extends StatelessWidget {
                         )),
                     title: Text(
                       'Crata Maruti',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.black,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 16,
                           fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
                       'You have missed a call',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 13,
                           fontWeight: FontWeight.normal),
                     ),
@@ -92,9 +92,9 @@ class NotificationPage extends StatelessWidget {
                       children: [
                         Text(
                           '14:25',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[500],
-                              letterSpacing: 0.6,
+                              letterSpacing: 0,
                               fontSize: 12,
                               fontWeight: FontWeight.normal),
                         ),
@@ -148,17 +148,17 @@ class NotificationPage extends StatelessWidget {
                         )),
                     title: Text(
                       'Amaz Benzon',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.black,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 16,
                           fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
                       'Has sent You a message',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 13,
                           fontWeight: FontWeight.normal),
                     ),
@@ -166,9 +166,9 @@ class NotificationPage extends StatelessWidget {
                       children: [
                         Text(
                           '12:43',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[500],
-                              letterSpacing: 0.6,
+                              letterSpacing: 0,
                               fontSize: 12,
                               fontWeight: FontWeight.normal),
                         ),
@@ -219,17 +219,17 @@ class NotificationPage extends StatelessWidget {
                         )),
                     title: Text(
                       'Flutter I/O',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.black,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 16,
                           fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
                       'You have an ongoing event',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 13,
                           fontWeight: FontWeight.normal),
                     ),
@@ -237,9 +237,9 @@ class NotificationPage extends StatelessWidget {
                       children: [
                         Text(
                           '05:40',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[500],
-                              letterSpacing: 0.6,
+                              letterSpacing: 0,
                               fontSize: 12,
                               fontWeight: FontWeight.normal),
                         ),
@@ -261,10 +261,10 @@ class NotificationPage extends StatelessWidget {
             Center(
               child: Text(
                 'Yesterday',
-                style: GoogleFonts.lato(
+                style: GoogleFonts.inter(
                     color: Colors.grey[600],
                     fontSize: 15,
-                    letterSpacing: 1,
+                    letterSpacing: 0,
                     fontWeight: FontWeight.normal),
               ),
             ),
@@ -301,17 +301,17 @@ class NotificationPage extends StatelessWidget {
                         )),
                     title: Text(
                       'Jax Max',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.black,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 16,
                           fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
                       'You have placed a call',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 13,
                           fontWeight: FontWeight.normal),
                     ),
@@ -319,9 +319,9 @@ class NotificationPage extends StatelessWidget {
                       children: [
                         Text(
                           '01:07',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[500],
-                              letterSpacing: 0.6,
+                              letterSpacing: 0,
                               fontSize: 12,
                               fontWeight: FontWeight.normal),
                         ),
@@ -375,17 +375,17 @@ class NotificationPage extends StatelessWidget {
                         )),
                     title: Text(
                       'Virat Kholi',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.black,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 16,
                           fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
                       'You have sent a message',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 13,
                           fontWeight: FontWeight.normal),
                     ),
@@ -393,9 +393,9 @@ class NotificationPage extends StatelessWidget {
                       children: [
                         Text(
                           '02:45',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[500],
-                              letterSpacing: 0.6,
+                              letterSpacing: 0,
                               fontSize: 12,
                               fontWeight: FontWeight.normal),
                         ),
@@ -449,17 +449,17 @@ class NotificationPage extends StatelessWidget {
                         )),
                     title: Text(
                       'Flutter I/O',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.black,
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 16,
                           fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
                       'You attended an event',
-                      style: GoogleFonts.lato(
+                      style: GoogleFonts.inter(
                           color: Colors.grey[700],
-                          letterSpacing: 1,
+                          letterSpacing: 0,
                           fontSize: 13,
                           fontWeight: FontWeight.normal),
                     ),
@@ -467,9 +467,9 @@ class NotificationPage extends StatelessWidget {
                       children: [
                         Text(
                           '05:40',
-                          style: GoogleFonts.lato(
+                          style: GoogleFonts.inter(
                               color: Colors.grey[500],
-                              letterSpacing: 0.6,
+                              letterSpacing: 0,
                               fontSize: 12,
                               fontWeight: FontWeight.normal),
                         ),
