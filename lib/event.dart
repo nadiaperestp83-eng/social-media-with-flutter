@@ -55,10 +55,10 @@ class EventPage extends StatelessWidget {
                             ),
                             Text(
                               'Alberto Event',
-                              style: GoogleFonts.lato(
+                              style: GoogleFonts.inter(
                                   color: Colors.grey[700],
                                   fontSize: 18,
-                                  letterSpacing: 1,
+                                  letterSpacing: 0,
                                   fontWeight: FontWeight.bold),
                             ),
                             Container(
@@ -73,7 +73,7 @@ class EventPage extends StatelessWidget {
                                   decoration: InputDecoration(
                                     prefixIcon: Icon(Icons.search),
                                     hintText: '   Search Events . . . .',
-                                    hintStyle: GoogleFonts.lato(
+                                    hintStyle: GoogleFonts.inter(
                                         color: Colors.grey[600],
                                         fontSize: 15,
                                         fontWeight: FontWeight.normal),
@@ -156,10 +156,10 @@ class EventPage extends StatelessWidget {
                                         left: 25,
                                         child: Text(
                                           'Wed 2, October 2019, at 9AM',
-                                          style: GoogleFonts.lato(
+                                          style: GoogleFonts.inter(
                                               color: Colors.orange[700],
                                               fontSize: 13,
-                                              letterSpacing: 1,
+                                              letterSpacing: 0,
                                               fontWeight: FontWeight.normal),
                                         )),
                                     Positioned(
@@ -167,10 +167,10 @@ class EventPage extends StatelessWidget {
                                         left: 25,
                                         child: Text(
                                           'Atlassian Open 2019',
-                                          style: GoogleFonts.lato(
+                                          style: GoogleFonts.inter(
                                               color: Colors.black87,
                                               fontSize: 14,
-                                              letterSpacing: 1,
+                                              letterSpacing: 0,
                                               fontWeight: FontWeight.bold),
                                         )),
                                     Positioned(
@@ -178,10 +178,10 @@ class EventPage extends StatelessWidget {
                                         left: 25,
                                         child: Text(
                                           'at Sudney, Australia',
-                                          style: GoogleFonts.lato(
+                                          style: GoogleFonts.inter(
                                               color: Colors.black54,
                                               fontSize: 13,
-                                              letterSpacing: 1,
+                                              letterSpacing: 0,
                                               fontWeight: FontWeight.normal),
                                         )),
                                     Positioned(
@@ -256,10 +256,10 @@ class EventPage extends StatelessWidget {
                                                     top: 4.0, left: 10),
                                                 child: Text(
                                                   '5 Joining, Including You',
-                                                  style: GoogleFonts.lato(
+                                                  style: GoogleFonts.inter(
                                                       color: Colors.grey[500],
                                                       fontSize: 14,
-                                                      letterSpacing: 1,
+                                                      letterSpacing: 0,
                                                       fontWeight:
                                                           FontWeight.bold),
                                                 )),
@@ -325,10 +325,10 @@ class EventPage extends StatelessWidget {
                                         left: 25,
                                         child: Text(
                                           'Wed 2, October 2019, at 9AM',
-                                          style: GoogleFonts.lato(
+                                          style: GoogleFonts.inter(
                                               color: Colors.orange[700],
                                               fontSize: 13,
-                                              letterSpacing: 1,
+                                              letterSpacing: 0,
                                               fontWeight: FontWeight.normal),
                                         )),
                                     Positioned(
@@ -336,10 +336,10 @@ class EventPage extends StatelessWidget {
                                         left: 25,
                                         child: Text(
                                           'Atlassian Open 2019',
-                                          style: GoogleFonts.lato(
+                                          style: GoogleFonts.inter(
                                               color: Colors.black87,
                                               fontSize: 14,
-                                              letterSpacing: 1,
+                                              letterSpacing: 0,
                                               fontWeight: FontWeight.bold),
                                         )),
                                     Positioned(
@@ -347,10 +347,10 @@ class EventPage extends StatelessWidget {
                                         left: 25,
                                         child: Text(
                                           'at Sudney, Australia',
-                                          style: GoogleFonts.lato(
+                                          style: GoogleFonts.inter(
                                               color: Colors.black54,
                                               fontSize: 13,
-                                              letterSpacing: 1,
+                                              letterSpacing: 0,
                                               fontWeight: FontWeight.normal),
                                         )),
                                     Positioned(
@@ -425,10 +425,10 @@ class EventPage extends StatelessWidget {
                                                     top: 4.0, left: 10),
                                                 child: Text(
                                                   '5 Joining, Including You',
-                                                  style: GoogleFonts.lato(
+                                                  style: GoogleFonts.inter(
                                                       color: Colors.grey[500],
                                                       fontSize: 14,
-                                                      letterSpacing: 1,
+                                                      letterSpacing: 0,
                                                       fontWeight:
                                                           FontWeight.bold),
                                                 )),
