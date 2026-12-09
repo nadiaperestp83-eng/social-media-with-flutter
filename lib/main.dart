@@ -23,6 +23,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:walkthrough1/app_cache.dart';
 import 'package:walkthrough1/auth_gate.dart';
 import 'package:walkthrough1/brand.dart';
+import 'package:walkthrough1/chat_service.dart';
 import 'package:walkthrough1/connections.dart';
 import 'package:walkthrough1/create_post.dart';
 import 'package:walkthrough1/env.dart';
@@ -101,11 +102,13 @@ class _MyNavigationBarState extends State<MyNavigationBar> {
   void initState() {
     super.initState();
     navRequest.addListener(_onNavRequest);
+    ChatService.instance.start(); // chat ativo enquanto houver sessão
   }
 
   @override
   void dispose() {
     navRequest.removeListener(_onNavRequest);
+    ChatService.instance.stop();
     super.dispose();
   }
 
