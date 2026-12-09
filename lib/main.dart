@@ -28,6 +28,7 @@ import 'package:walkthrough1/create_post.dart';
 import 'package:walkthrough1/env.dart';
 import 'package:walkthrough1/mainpage.dart';
 import 'package:walkthrough1/meetup.dart';
+import 'package:walkthrough1/nav_events.dart';
 import 'package:walkthrough1/notification.dart';
 import 'package:walkthrough1/profile.dart';
 
@@ -95,6 +96,32 @@ class _MyNavigationBarState extends State<MyNavigationBar> {
     Meetup(),
     NotificationPage()
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    navRequest.addListener(_onNavRequest);
+  }
+
+  @override
+  void dispose() {
+    navRequest.removeListener(_onNavRequest);
+    super.dispose();
+  }
+
+  /// Atende pedidos de outras telas (ex.: ícone de Conexões no cabeçalho).
+  void _onNavRequest() {
+    final page = navRequest.value;
+    if (page == null) return;
+    navRequest.value = null;
+    if (page < 0 || page >= _widgetOptions.length || page == _selectedIndex) {
+      return;
+    }
+    setState(() {
+      _selectedIndex = page;
+      _visited[page] = true;
+    });
+  }
 
   // A barra tem 6 itens: o botão "+" fica no índice 2 e não é uma página.
   void _onItemTapped(int barIndex) {
