@@ -1,73 +1,70 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:walkthrough1/connections.dart';
+import 'package:walkthrough1/brand.dart';
 import 'package:walkthrough1/feedui/second.dart';
 import 'package:walkthrough1/feedui/third.dart';
-import 'package:walkthrough1/status.dart';
+import 'package:walkthrough1/hello_header.dart';
+import 'package:walkthrough1/nav_events.dart';
 import 'package:walkthrough1/posts_feed.dart';
-import 'package:walkthrough1/brand.dart';
+import 'package:walkthrough1/status.dart';
 
 import 'feedui/first.dart';
 import 'feedui/fivth.dart';
 import 'feedui/fourth.dart';
 import 'feedui/sixth.dart';
 
-class MainPage extends StatelessWidget {
+class MainPage extends StatefulWidget {
+  MainPage({Key? key}) : super(key: key);
+
+  @override
+  _MainPageState createState() => _MainPageState();
+}
+
+class _MainPageState extends State<MainPage> {
+  final ScrollController _scroll = ScrollController();
+
+  // true quando o feed já rolou (liga o desfoque e a linha fina do cabeçalho).
+  // Só muda quando cruza o limite: rolar não reconstrói a tela inteira.
+  final ValueNotifier<bool> _scrolled = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final isScrolled = _scroll.hasClients && _scroll.offset > 2;
+      if (isScrolled != _scrolled.value) _scrolled.value = isScrolled;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _scrolled.dispose();
+    super.dispose();
+  }
+
+  void _openChat() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text('As mensagens chegam em breve.'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        backgroundColor: Brand.background,
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              SizedBox(
-                height: 35,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 25.0),
-                        child: BrandMark(size: 32),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: ShaderMask(
-                          shaderCallback: (rect) =>
-                              Brand.gradient.createShader(rect),
-                          child: Text(
-                            'Hello',
-                            style: GoogleFonts.inter(
-                                color: Colors.white,
-                                fontSize: 28,
-                                letterSpacing: -0.8,
-                                fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  InkWell(
-                    onTap: () {
-                      var route = new MaterialPageRoute(
-                        builder: (BuildContext context) => new Connections(),
-                      );
+    final topInset = MediaQuery.of(context).padding.top;
 
-                      Navigator.of(context).push(route);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 20.0, top: 4),
-                      child: Icon(Icons.link),
-                    ),
-                  )
-                ],
-              ),
-              SizedBox(
-                height: 10,
-              ),
+    return Scaffold(
+      backgroundColor: Brand.background,
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            controller: _scroll,
+            child: Column(
+              children: [
+                // Espaço do cabeçalho fixo (o feed rola por baixo dele).
+                SizedBox(height: topInset + HelloHeader.barHeight + 4),
               // Image.asset(
               //   'images/first.png',
               //   height: 300,
@@ -138,8 +135,21 @@ class MainPage extends StatelessWidget {
               ),
 
               SixthFeedUI(),
-            ],
+              ],
+            ),
           ),
-        ));
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: HelloHeader(
+              scrolled: _scrolled,
+              onConnections: () => navRequest.value = 2,
+              onChat: _openChat,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
