@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:walkthrough1/brand.dart';
+import 'package:walkthrough1/chat_list_page.dart';
 import 'package:walkthrough1/feedui/second.dart';
 import 'package:walkthrough1/feedui/third.dart';
 import 'package:walkthrough1/hello_header.dart';
@@ -43,11 +44,8 @@ class _MainPageState extends State<MainPage> {
   }
 
   void _openChat() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Text('As mensagens chegam em breve.'),
-      ),
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => ChatListPage()),
     );
   }
 
